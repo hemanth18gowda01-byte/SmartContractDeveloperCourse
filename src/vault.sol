@@ -3,6 +3,7 @@ pragma solidity ^0.8.35;
 
 contract Vault {
     address public immutable owner;
+    error DepositAmountIsZeroOrBelowZero();
 
     constructor() {
         owner = msg.sender;
@@ -15,11 +16,11 @@ contract Vault {
     mapping(address => uint256) private balances;
 
     function deposit() external payable {
-        require(msg.value > 0, "Deposit must be greater than zero");
+        require(msg.value > 0, DepositAmountIsZeroOrBelowZero());
         balances[msg.sender] += msg.value;
     }
 
-    function withdraw(uint256 amount) external onlyOwner {
+    function withdraw(uint256 amount) external {
         require(amount <= balances[msg.sender], "Insufficient balance");
         balances[msg.sender] -= amount;
         (bool success,) = msg.sender.call{value: amount}("");

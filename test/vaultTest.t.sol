@@ -47,4 +47,17 @@ contract VaultTest is Test {
         assertEq(vault.owner(), address(this));
     }
 
+    function testDepositZero() public {
+        vm.expectRevert(Vault.DepositAmountIsZeroOrBelowZero.selector);
+        vault.deposit{value: 0}();
+    }
+    function testWithdraw() public {
+        address user = makeAddr("0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38");
+        vm.prank(user);
+        vm.deal(user, 1 ether);
+        vault.withdraw(0.5 ether);
+        assertEq(vault.getBalance(user), 0.5 ether);
+        console.log("Withdraw successful, balance:", vault.getBalance(user));
+    }
+
 }
