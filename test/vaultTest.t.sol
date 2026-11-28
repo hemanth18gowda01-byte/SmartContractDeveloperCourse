@@ -32,11 +32,13 @@ contract VaultTest is Test{
         assertEq(vault.getBalance(address(this)), 1 ether);
         console.log("Deposit successful, balance:", vault.getBalance(address(this)));
     }
-    function testDepositFromOwner() public{
-        vm.deal(msg.sender, 1 ether);
+    function testDepositFromUser() public {
+        address user = makeAddr("0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38");
+
+        vm.deal(user, 1 ether);
+        vm.prank(user);
         vault.deposit{value: 1 ether}();
-        assertEq(vault.getBalance(msg.sender), 1 ether);
-        console.log("Deposit successful, balance:", vault.getBalance(msg.sender));
-        console.log("Owner address:", address(this));
+
+        assertEq(vault.getBalance(user), 1 ether);
     }
 }
