@@ -2,16 +2,6 @@
 pragma solidity ^0.8.35;
 
 contract Vault {
-    address public owner;
-
-    constructor() {
-        owner = msg.sender;
-    }
-
-    modifier onlyOwner() {
-        require(msg.sender == owner, "Only the owner can call this function");
-        _;
-    }
     mapping(address => uint256) private balances;
 
     function deposit() external payable {
@@ -19,14 +9,14 @@ contract Vault {
         balances[msg.sender] += msg.value;
     }
 
-    function withdraw(uint256 amount) external onlyOwner {
+    function withdraw(uint256 amount) external {
         require(amount <= balances[msg.sender], "Insufficient balance");
         balances[msg.sender] -= amount;
         (bool success,) = msg.sender.call{value: amount}("");
         require(success, "Withdrawal failed");
     }
 
-    function getBalance() external view returns (uint256) {
-        return balances[msg.sender];
+    function getBalance(address _address) external view returns (uint256) {
+        return balances[_address];
     }
 }
