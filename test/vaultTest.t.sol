@@ -20,18 +20,19 @@ Foundry tools:
 import {Test, console} from "forge-std/Test.sol";
 import {Vault} from "../src/vault.sol";
 
-contract VaultTest is Test{
+contract VaultTest is Test {
     Vault public vault;
 
     function setUp() public {
         vault = new Vault();
     }
 
-    function testDeposit() public{
+    function testDeposit() public {
         vault.deposit{value: 1 ether}();
         assertEq(vault.getBalance(address(this)), 1 ether);
         console.log("Deposit successful, balance:", vault.getBalance(address(this)));
     }
+
     function testDepositFromUser() public {
         address user = makeAddr("0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38");
 
