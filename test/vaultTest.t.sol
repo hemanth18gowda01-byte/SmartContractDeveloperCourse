@@ -43,7 +43,8 @@ contract VaultTest is Test {
         assertEq(vault.getBalance(user), 1 ether);
     }
 
-    function testContractOwner() public {
+    function testContractOwner() public view {
         assertEq(vault.owner(), address(this));
     }
+
 }

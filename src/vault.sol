@@ -2,7 +2,7 @@
 pragma solidity ^0.8.35;
 
 contract Vault {
-    address public owner;
+    address public immutable owner;
 
     constructor() {
         owner = msg.sender;
