@@ -53,11 +53,14 @@ contract VaultTest is Test {
     }
     function testWithdraw() public {
         address user = makeAddr("0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38");
-        vm.prank(user);
         vm.deal(user, 1 ether);
+        vm.prank(user);
+        vault.deposit{value: 1 ether}();
+        vm.prank((user));
         vault.withdraw(0.5 ether);
         assertEq(vault.getBalance(user), 0.5 ether);
         console.log("Withdraw successful, balance:", vault.getBalance(user));
+        console.log("user",user);
     }
 
 }

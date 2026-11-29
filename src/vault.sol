@@ -20,7 +20,7 @@ contract Vault {
         balances[msg.sender] += msg.value;
     }
 
-    function withdraw(uint256 amount) external {
+    function withdraw(uint256 amount) public {
         require(amount <= balances[msg.sender], "Insufficient balance");
         balances[msg.sender] -= amount;
         (bool success,) = msg.sender.call{value: amount}("");
