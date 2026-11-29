@@ -36,7 +36,7 @@ Constraints
 4. Use custom errors.
 5. Do not use OpenZeppelin for this exercise.*/
 
-contract AutomateVault{
+contract AutomateVault {
     function checkUpKeep() public {}
     function performUpKeep() public {}
 }

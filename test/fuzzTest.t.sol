@@ -24,5 +24,4 @@ contract VaultFuzzTest is Test {
     function setUp() public {
         vault = new Vault();
     }
-
 }
