@@ -22,6 +22,7 @@ Stateless Fuzzing : Where the state of the previous run is discarded for every r
 Stateful Fuzzing : Fuzzing where the final state of your previous run is the starting state of your next run*/
 import {Test, console} from "forge-std/Test.sol";
 import {Vault} from "../src/vault.sol";
+import {StdInvariant} from "forge-std/StdInvariant.sol";
 
 contract VaultFuzzTest is Test {
     Vault public vault;
@@ -29,4 +30,14 @@ contract VaultFuzzTest is Test {
     function setUp() public {
         vault = new Vault();
     }
+
+    function depositsAlwaysGreaterThanZero(uint256 amount) public {
+        vm.prank(address(this));
+        vm.deal(address(this), amount);
+        vault.deposit{value:amount}();
+        assertEq(vault.getBalance(address(this)), amount);
+        console.log("amount : ",amount);
+    }
+
+
 }
