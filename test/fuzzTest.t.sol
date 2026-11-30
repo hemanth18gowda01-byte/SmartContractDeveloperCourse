@@ -15,6 +15,11 @@ Your task is to write fuzz tests for:
 Explore:
 vm.assume()
 bound()*/
+
+/*Fuzz Testing : supply random data to your system in an attempt to break it
+Invariant : Property of our system that should always hold
+Stateless Fuzzing : Where the state of the previous run is discarded for every run
+Stateful Fuzzing : Fuzzing where the final state of your previous run is the starting state of your next run*/
 import {Test, console} from "forge-std/Test.sol";
 import {Vault} from "../src/vault.sol";
 
