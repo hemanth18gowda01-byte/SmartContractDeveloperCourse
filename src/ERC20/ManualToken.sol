@@ -2,7 +2,7 @@
 pragma solidity ^0.8.35;
 
 contract ManualToken {
-    function name() public view returns (string memory) {
+    function name() public pure returns (string memory) {
         return "manual token";
     }
 
