@@ -154,3 +154,59 @@ contract Child is Parent {
 ```
 
 ---
+## 4. Data Locations (`storage`, `memory`, `calldata`)
+
+For complex reference types (`arrays`, `structs`, `strings`, `bytes`), Solidity requires you to specify **where** the data lives during execution.
+
+### Comparison Table
+
+| Location | Persistence | Mutability | Gas Cost | Where It Can Be Used |
+| :--- | :--- | :--- | :--- | :--- |
+| **`storage`** | Permanent (On-chain) | Mutable (Read/Write) | **Highest** (SSTORE/SLOAD) | State variables, local pointers inside functions |
+| **`memory`** | Temporary (Function scope) | Mutable (Read/Write) | **Moderate** | Function parameters, return values, local variables |
+| **`calldata`** | Temporary (Transaction scope) | Immutable (Read-Only) | **Lowest** | `external` function parameters |
+
+### Where & Why to Use Them
+* **`storage`**:
+  * **Where:** State variables declared at the contract level, or local references inside a function when you want to directly update a struct/array saved on the blockchain.
+  * **Why:** Necessary whenever data must persist across transactions. Using a `storage` pointer inside a function avoids copying an entire struct into `memory` just to modify one field.
+* **`memory`**:
+  * **Where:** Temporary variables created inside a function, return values, or function parameters that you need to modify before using or saving.
+  * **Why:** Much cheaper than `storage` because it clears once the function finishes executing. Essential when you need a mutable working copy of data.
+* **`calldata`**:
+  * **Where:** Input parameters of `external` functions (e.g., `string calldata _name`).
+  * **Why:** **Maximum gas efficiency.** Because `calldata` is read-only and comes directly from the transaction payload, Solidity doesn't need to allocate memory or copy the data. Always prefer `calldata` over `memory` for `external` function inputs unless you need to mutate the input.
+
+### Example
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract DataLocationExample {
+    struct User {
+        string name;
+        uint256 score;
+    }
+
+    mapping(address => User) public users;
+
+    // CALLDATA: Cheapest way to accept string input in an external function
+    function registerUser(string calldata _name) external {
+        // STORAGE: Directly modifies the persistent state on the blockchain
+        users[msg.sender] = User(_name, 0);
+    }
+
+    function updateScore(uint256 _newScore) external {
+        // STORAGE POINTER: Modifies the blockchain state directly without copying
+        User storage userRef = users[msg.sender];
+        userRef.score = _newScore;
+    }
+
+    function previewFormattedName(address _user) external view returns (string memory) {
+        // MEMORY: Creates a temporary copy in RAM; changes are NOT saved to blockchain
+        User memory tempUser = users[_user];
+        tempUser.name = string.concat("Player: ", tempUser.name);
+        return tempUser.name;
+    }
+}
+```
