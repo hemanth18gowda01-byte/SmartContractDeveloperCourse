@@ -71,3 +71,45 @@ contract VisibilityExample {
 ```
 
 ---
+
+## 2. State Mutability (`view` vs. `pure`)
+
+State mutability keywords restrict what a function can do with the blockchain's state (storage variables, block data, balances, etc.).
+
+### Comparison Table
+
+| Keyword | Reads Blockchain State? | Modifies Blockchain State? | Gas Cost (External Call) | Gas Cost (Internal Call) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`view`** | ✅ Yes | ❌ No | Free (0 gas) | Costs gas |
+| **`pure`** | ❌ No | ❌ No | Free (0 gas) | Costs gas |
+| *(None)* | ✅ Yes | ✅ Yes | Costs gas | Costs gas |
+
+### Where & Why to Use Them
+* **`view`**:
+  * **Where:** Getter functions, balance checks, or calculations that depend on stored state variables (e.g., `balanceOf(address)`).
+  * **Why:** Guarantees to the compiler and callers that the function won't alter the blockchain. Calling it off-chain (via RPC) requires no transaction and costs zero gas.
+* **`pure`**:
+  * **Where:** Mathematical utilities, string formatting, hashing helpers, or validation logic that relies *strictly* on the arguments passed into the function (e.g., `add(uint a, uint b)`).
+  * **Why:** Enforces strict functional purity, making code easier to audit, test, and reason about. Like `view`, external off-chain calls are completely free.
+
+### Example
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract MutabilityExample {
+    uint256 public multiplier = 10;
+
+    // VIEW: Reads 'multiplier' from state, does not modify it
+    function calculateWithState(uint256 input) external view returns (uint256) {
+        return input * multiplier;
+    }
+
+    // PURE: Neither reads nor modifies state; relies only on inputs
+    function addNumbers(uint256 a, uint256 b) external pure returns (uint256) {
+        return a + b;
+    }
+}
+```
+
+---
