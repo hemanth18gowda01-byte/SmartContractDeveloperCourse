@@ -1,44 +1,4 @@
-# Script
-Script ran successfully.
-
-== Logs ==
-  FundMe deployed to:  0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
-
-## Setting up 1 EVM.
-
-==========================
-
-Chain 31337
-
-Estimated gas price: 2.000000001 gwei
-
-Estimated total gas used for script: 1646359
-
-Estimated amount required: 0.003292718001646359 ETH
-
-==========================
-
-##### anvil-hardhat
-✅  [Success] Hash: 0x91718ec58eefff1aab7635cee03443e6fedbf92323d50bd71b68a1eebfd70ba8
-Contract: ETHPriceConverter
-Contract Address: 0x5FbDB2315678afecb367f032d93F642f64180aa3
-Block: 1
-Paid: 0.000367332000367332 ETH (367332 gas * 1.000000001 gwei)
-
-
-##### anvil-hardhat
-✅  [Success] Hash: 0x9a86963311717e3fa9c653682e48cea17105246c14df30fea1fa66c9fdb064b2
-Contract: FundMe
-Contract Address: 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
-Block: 2
-Paid: 0.000789463857847999 ETH (899099 gas * 0.878061101 gwei)
-
-✅ Sequence #1 on anvil-hardhat | Total Paid: 0.001156795858215331 ETH (1266431 gas * avg 0.939030551 gwei)
-                                                                                                                               
-
-==========================
-
-ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+<h1>Theory</h1>
 
 # vm cheat codes
 Foundry provides similar helpers for other data types:
@@ -46,3 +6,68 @@ Foundry provides similar helpers for other data types:
 • vm.envString("RPC_URL") — reads a string.
 • vm.envBool("IS_MAINNET") — reads a bool (true / false).
 • vm.envOr("VAR_NAME", defaultValue) — reads a variable, or falls back to defaultValue instead of reverting if it's missing.
+
+# Solidity Core Concepts: Visibility, State Mutability, Inheritance, and Data Locations
+
+Understanding these four fundamental concepts is crucial for writing secure, gas-efficient, and well-structured smart contracts in Solidity.
+
+---
+
+## 1. Function & State Variable Visibility (`public`, `private`, `external`, `internal`)
+
+Visibility specifiers define **who** can call a function or access a state variable.
+
+### Comparison Table
+
+| Visibility | Inside Current Contract | Derived (Child) Contracts | External Contracts / Users | Applicable To |
+| :--- | :---: | :---: | :---: | :--- |
+| **`public`** | ✅ Yes | ✅ Yes | ✅ Yes | Functions & State Variables |
+| **`private`** | ✅ Yes | ❌ No | ❌ No | Functions & State Variables |
+| **`internal`** | ✅ Yes | ✅ Yes | ❌ No | Functions & State Variables |
+| **`external`** | ❌ No* | ❌ No* | ✅ Yes | Functions **Only** |
+
+*\*Note: An `external` function can technically be called internally using `this.functionName()`, which makes an expensive external message call and is generally discouraged.*
+
+### Where & Why to Use Them
+* **`public`**: 
+  * **Where:** Functions that need to be accessed by both external users (via dApps/wallets) and internal contract logic. For state variables, Solidity automatically generates a getter function.
+  * **Why:** Provides maximum accessibility when open access is required.
+* **`private`**: 
+  * **Where:** Helper functions or sensitive internal logic that should *only* execute within the specific contract where they are defined.
+  * **Why:** Prevents child contracts from accidentally calling or relying on internal implementation details. *(Note: `private` data is still visible on the blockchain; it only restricts contract-level access).*
+* **`internal`**: 
+  * **Where:** Core business logic or state variables meant to be shared across an inheritance hierarchy (e.g., OpenZeppelin base contracts).
+  * **Why:** Enables code reuse in child contracts without exposing the functions to the outside world. (Default visibility for state variables).
+* **`external`**: 
+  * **Where:** Functions intended *only* to be called by external users or other contracts (e.g., `deposit()`, `transfer()`).
+  * **Why:** **Gas optimization.** `external` functions can read parameters directly from `calldata` without copying them to `memory`, saving significant gas on large arrays or structs.
+
+### Example
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract VisibilityExample {
+    uint256 public publicVar = 1;     // Auto-generates getter
+    uint256 internal internalVar = 2; // Accessible here & in child contracts
+    uint256 private privateVar = 3;   // Accessible ONLY here
+
+    function externalFunc(uint256[] calldata data) external pure returns (uint256) {
+        return data[0]; // Gas-efficient because it uses calldata
+    }
+
+    function internalFunc() internal pure returns (string memory) {
+        return "Shared with children";
+    }
+
+    function privateFunc() private pure returns (string memory) {
+        return "Strictly local";
+    }
+
+    function publicFunc() public pure returns (string memory) {
+        return internalFunc(); // Can call internal/private functions
+    }
+}
+```
+
+---
