@@ -113,3 +113,44 @@ contract MutabilityExample {
 ```
 
 ---
+
+## 3. Inheritance Modifiers (`virtual` vs. `override`)
+
+Solidity supports polymorphism through inheritance. `virtual` and `override` explicitly define how functions can be customized by child contracts.
+
+### Comparison Table
+
+| Keyword | Used In | Purpose |
+| :--- | :--- | :--- |
+| **`virtual`** | Base (Parent) Contract | Marks a function as **allowed** to be changed by inheriting contracts. |
+| **`override`** | Derived (Child) Contract | Explicitly states that this function is **replacing** a parent's `virtual` function. |
+
+### Where & Why to Use Them
+* **`virtual`**:
+  * **Where:** In base contracts or templates (like ERC-20 or ERC-721 standards) on functions where developers might need custom hooks or behaviors (e.g., `_beforeTokenTransfer`).
+  * **Why:** Protects base contract integrity by ensuring only explicitly permitted functions can be altered. *(Note: Interface functions are implicitly `virtual`).*
+* **`override`**:
+  * **Where:** In child contracts when customizing inherited behavior. If inheriting from multiple contracts that share the same function signature, you must specify both: `override(ContractA, ContractB)`.
+  * **Why:** Prevents accidental function shadowing and compiler ambiguity. It forces the developer to intentionally acknowledge they are altering parent logic.
+
+### Example
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Parent {
+    // Marked 'virtual' so child contracts can customize it
+    function greet() public pure virtual returns (string memory) {
+        return "Hello from Parent";
+    }
+}
+
+contract Child is Parent {
+    // Marked 'override' to replace Parent's implementation
+    function greet() public pure override returns (string memory) {
+        return "Hello from Child";
+    }
+}
+```
+
+---
