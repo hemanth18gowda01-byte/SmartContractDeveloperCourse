@@ -1197,3 +1197,176 @@ suitable for full automation. Financial actions require careful
 validation, monitoring, and emergency controls.
 
 ------------------------------------------------------------------------
+## 14. Automation versus other Chainlink products
+
+Chainlink offers multiple services. They solve different problems.
+
+  -----------------------------------------------------------------------
+  Product                 Main purpose            Example
+  ----------------------- ----------------------- -----------------------
+  Automation (legacy)     Trigger and execute     Run a task when a
+                          smart contract          condition is met
+                          functions               
+
+  CRE                     Orchestrate             Schedule work, read
+                          decentralized workflows data, call APIs, write
+                                                  to chains
+
+  Data Feeds              Supply aggregated       ETH/USD price
+                          reference data onchain  
+
+  Data Streams            Supply low-latency      Time-sensitive trading
+                          signed market data      data
+
+  VRF                     Supply verifiable       Random NFT trait
+                          randomness              selection
+
+  CCIP                    Cross-chain messaging   Send a message or token
+                          and token transfers     across chains
+  -----------------------------------------------------------------------
+
+Automation and data are not the same thing. A price feed can provide a
+price, but it does not by itself guarantee that a liquidation function
+will be called. A workflow can coordinate the trigger and transaction,
+while the contract validates the price and position.
+
+------------------------------------------------------------------------
+
+## 15. Common mistakes
+
+1.  **Expecting a contract to execute itself.** Solidity code runs only
+    when a transaction invokes it.
+2.  **Trusting `checkUpkeep` as final authorization.** Revalidate
+    conditions in the state-changing function.
+3.  **Processing the same item twice.** Use explicit status and one-time
+    execution guards.
+4.  **Scanning unbounded arrays.** Use bounded batches and scalable work
+    discovery.
+5.  **Trusting event data without checking storage.** Events are
+    signals; validate current contract state.
+6.  **Assuming exact timing.** Network execution and block inclusion can
+    be delayed.
+7.  **Ignoring funding and operational monitoring.** Automated execution
+    still has operational costs and dependencies.
+8.  **Confusing an oracle with automation.** Data delivery and
+    transaction execution are distinct responsibilities.
+9.  **Copying an outdated tutorial into a new deployment.** Check the
+    product lifecycle and current official docs first.
+10. **Putting critical business rules only in offchain workflow code.**
+    Enforce security-critical rules in the target contract.
+
+------------------------------------------------------------------------
+
+## 16. Practical learning roadmap
+
+A suggested sequence for a Solidity developer:
+
+### Phase A --- Understand the execution model
+
+-   Understand why contracts do not run by themselves.
+-   Learn the historical upkeep model.
+-   Read `checkUpkeep` and `performUpkeep` implementations.
+-   Understand triggers, check data, perform data, and idempotency.
+
+### Phase B --- Practice Solidity safety
+
+-   Build a time-based state machine.
+-   Build a bounded queue processor.
+-   Add duplicate-execution protection.
+-   Write Foundry unit, fuzz, and invariant tests.
+-   Test stale and malformed execution data.
+
+### Phase C --- Learn CRE
+
+-   Install the CLI.
+-   Build a cron workflow.
+-   Read an EVM contract.
+-   Write to an EVM contract.
+-   Build an EVM log-triggered workflow.
+-   Simulate, inspect logs, and learn deployment operations.
+
+### Phase D --- Build a portfolio project
+
+Build an automated escrow or auction settlement system.
+
+Include:
+
+-   Solidity contracts.
+-   Foundry tests.
+-   A CRE workflow.
+-   A README with architecture and threat model.
+-   A deployment and monitoring guide.
+-   Tests for repeated triggers, delayed execution, and changed state.
+
+------------------------------------------------------------------------
+
+## 17. Glossary
+
+-   **Automation:** A service that coordinates external execution of
+    smart contract logic.
+-   **Upkeep:** A registered task in the legacy Chainlink Automation
+    model.
+-   **DON:** Decentralized Oracle Network, a network of independent node
+    operators.
+-   **Trigger:** An event or schedule that starts a workflow.
+-   **Callback:** The workflow function executed after a trigger.
+-   **CRE:** Chainlink Runtime Environment.
+-   **Idempotency:** A property where repeated execution does not cause
+    unintended additional effects.
+-   **Perform data:** Legacy Automation data passed to the execution
+    function.
+-   **Onchain read:** Retrieving blockchain state from a workflow.
+-   **Onchain write:** Submitting a transaction that changes blockchain
+    state.
+-   **Reentrancy:** A class of vulnerability where an external call
+    re-enters a contract before an operation is safely completed.
+
+------------------------------------------------------------------------
+
+## 18. Official references
+
+Use official documentation as the source of truth. Product versions,
+supported chains, CLI commands, and deployment requirements can change.
+
+1.  [Chainlink Automation introduction and lifecycle
+    notice](https://docs.chain.link/chainlink-automation/introduction)
+2.  [Migrate from Chainlink Automation to
+    CRE](https://docs.chain.link/cre/reference/cla-migration)
+3.  [What is Chainlink CRE?](https://docs.chain.link/cre/overview)
+4.  [CRE getting
+    started](https://docs.chain.link/cre/getting-started/overview)
+5.  [CRE CLI
+    installation](https://docs.chain.link/cre/getting-started/cli-installation)
+6.  [CRE cron
+    trigger](https://docs.chain.link/cre/guides/workflows/triggers/cron-trigger)
+7.  [CRE EVM log
+    trigger](https://docs.chain.link/cre/guides/workflows/triggers/evm-log-trigger)
+8.  [CRE EVM onchain read](https://docs.chain.link/cre/guides/evm/reads)
+9.  [CRE EVM onchain
+    write](https://docs.chain.link/cre/guides/evm/writes)
+10. [CRE
+    simulation](https://docs.chain.link/cre/guides/operations/simulating-workflows)
+11. [CRE
+    deployment](https://docs.chain.link/cre/guides/operations/deploying-workflows)
+12. [Chainlink Data Streams
+    architecture](https://docs.chain.link/data-streams/architecture)
+13. [Chainlink data-feed circuit breaker
+    example](https://docs.chain.link/quickstarts/circuit-breaker)
+
+------------------------------------------------------------------------
+
+## 19. Final takeaway
+
+The central idea is simple:
+
+**A smart contract defines what is allowed. An automation system helps
+decide when to attempt it. The blockchain executes the transaction and
+the contract enforces the rules.**
+
+For learning, understand the legacy Chainlink Automation model because
+its design patterns are common in existing code. For new Chainlink
+development as of December 2026, prioritize CRE and its trigger,
+callback, consensus, EVM read, and EVM write model. Never rely on a
+tutorial's age or code alone: verify the current lifecycle, network
+support, and deployment requirements in Chainlink's official
+documentation.
