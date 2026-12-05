@@ -780,3 +780,130 @@ as an externally callable entry point.
 -   Handle low-level call failures explicitly.
 -   Avoid assuming external calls always succeed.
 
+### Gas and denial of service
+
+-   Bound loops and batch sizes.
+-   Avoid unbounded storage iteration.
+-   Ensure one bad item cannot permanently block all later items.
+-   Consider whether a revert on one item should halt an entire batch.
+-   Measure gas using realistic state sizes.
+
+### Oracle and trigger assumptions
+
+-   A trigger is not proof that the business condition is still valid.
+-   An event is not a substitute for checking storage.
+-   A price report must be verified using the correct verifier and feed
+    identity.
+-   A delayed execution must not create an unsafe outcome.
+-   Do not use `block.timestamp` as a high-precision clock.
+
+### Economic safety
+
+-   Understand who pays for execution.
+-   Consider whether an attacker can make the contract perform expensive
+    work repeatedly.
+-   Avoid paying arbitrary caller-supplied rewards without validating
+    eligibility.
+-   Consider MEV, transaction ordering, and front-running for
+    financially sensitive operations.
+
+------------------------------------------------------------------------
+
+## 9. Testing the legacy pattern with Foundry
+
+Even though the legacy service has sunset, the Solidity pattern is still
+useful for learning testing concepts.
+
+### 9.1 Unit tests to write
+
+For the time-based example, test:
+
+1.  Constructor rejects a zero interval.
+2.  `checkUpkeep` returns false before the interval.
+3.  `checkUpkeep` returns true after the interval.
+4.  `performUpkeep` does not increment too early.
+5.  `performUpkeep` increments once when due.
+6.  A second immediate call does not increment again.
+7.  The timestamp updates after successful execution.
+8.  Large time jumps do not break the contract.
+
+### 9.2 Example Foundry test
+
+``` solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from "forge-std/Test.sol";
+import {LegacyTimeAutomationExample} from
+    "../src/LegacyTimeAutomationExample.sol";
+
+contract LegacyTimeAutomationExampleTest is Test {
+    LegacyTimeAutomationExample automation;
+
+    uint256 constant INTERVAL = 60;
+
+    function setUp() public {
+        automation =
+            new LegacyTimeAutomationExample(INTERVAL);
+    }
+
+    function testCheckUpkeepFalseBeforeInterval() public {
+        vm.warp(block.timestamp + INTERVAL - 1);
+
+        (bool needed,) = automation.checkUpkeep("");
+
+        assertFalse(needed);
+    }
+
+    function testCheckUpkeepTrueAfterInterval() public {
+        vm.warp(block.timestamp + INTERVAL);
+
+        (bool needed,) = automation.checkUpkeep("");
+
+        assertTrue(needed);
+    }
+
+    function testPerformUpkeepUpdatesCounter() public {
+        vm.warp(block.timestamp + INTERVAL);
+
+        automation.performUpkeep("");
+
+        assertEq(automation.counter(), 1);
+    }
+
+    function testCannotPerformTwiceForSameInterval() public {
+        vm.warp(block.timestamp + INTERVAL);
+
+        automation.performUpkeep("");
+        automation.performUpkeep("");
+
+        assertEq(automation.counter(), 1);
+    }
+
+    function testPerformUpkeepDoesNothingTooEarly() public {
+        automation.performUpkeep("");
+
+        assertEq(automation.counter(), 0);
+    }
+}
+```
+
+Run:
+
+``` bash
+forge test -vvv
+```
+
+### 9.3 More advanced tests
+
+For a real protocol, add:
+
+-   Fuzz tests for interval and timestamp boundaries.
+-   Invariant tests for accounting and one-time execution.
+-   Tests for malformed `performData`.
+-   Tests for multiple eligible items.
+-   Tests for partial batch failure.
+-   Tests for reentrancy.
+-   Gas snapshots for realistic batch sizes.
+-   Tests where a user changes or cancels an item after it was detected
+    but before execution.
