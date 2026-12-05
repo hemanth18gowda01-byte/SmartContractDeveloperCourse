@@ -672,3 +672,111 @@ function settle(uint256 orderId) external {
 The exact ordering depends on the design, but state should be updated
 before potentially reentrant external interactions when following
 checks-effects-interactions.
+
+### 7.2 Use explicit state machines
+
+For complex processes, use an enum instead of relying on several loosely
+related booleans.
+
+``` solidity
+enum OrderStatus {
+    None,
+    Open,
+    Executable,
+    Completed,
+    Cancelled
+}
+```
+
+Then validate legal transitions:
+
+-   `Open -> Executable`
+-   `Executable -> Completed`
+-   `Open -> Cancelled`
+
+Do not permit `Completed -> Completed` to cause a second payout.
+
+### 7.3 Keep check logic cheap
+
+A monitoring function may be evaluated repeatedly. Avoid:
+
+-   Iterating over an unbounded array.
+-   Scanning every user or position.
+-   Making unnecessary external calls.
+-   Decoding large data structures when a small identifier is enough.
+
+For large systems, use queues, bounded batches, indexed work, or
+event-driven triggers.
+
+### 7.4 Bound the amount of work per transaction
+
+A transaction has a gas limit. A function that processes every pending
+item can eventually become impossible to execute.
+
+Prefer bounded batches:
+
+``` solidity
+function processBatch(uint256 maxItems) external {
+    require(maxItems > 0, "Zero batch");
+
+    uint256 processed;
+
+    while (
+        processed < maxItems &&
+        nextItem < items.length
+    ) {
+        _process(items[nextItem]);
+        nextItem++;
+        processed++;
+    }
+}
+```
+
+Production code must also handle failed items, partial completion, and
+cursor correctness.
+
+### 7.5 Do not make `tx.origin` authorization decisions
+
+Use `msg.sender` and explicit roles or permissions. Do not assume a
+transaction was initiated by a particular user just because automation
+submitted it.
+
+### 7.6 Do not assume an exact execution time
+
+A schedule is a target cadence, not a guarantee that a transaction is
+mined at the exact wall-clock second. Design deadlines and grace periods
+accordingly.
+
+------------------------------------------------------------------------
+
+## 8. Security checklist for automated smart contracts
+
+Automation introduces a public execution path. Treat the target function
+as an externally callable entry point.
+
+### Access control
+
+-   Decide whether anyone may call the execution function.
+-   If execution must be restricted, use a well-designed role or trusted
+    forwarder pattern appropriate to the current service.
+-   Do not hardcode assumptions about a legacy Automation registry or
+    forwarder into a new architecture.
+-   Ensure administrative functions have clear access controls.
+
+### State validation
+
+-   Re-check all business conditions during execution.
+-   Validate that the item exists.
+-   Validate status and expiry.
+-   Prevent duplicate processing.
+-   Reject invalid identifiers and malformed calldata.
+-   Check balances and accounting invariants before transferring assets.
+
+### Reentrancy and external calls
+
+-   Follow checks-effects-interactions.
+-   Use a reentrancy guard where appropriate.
+-   Consider malicious token implementations and external recipients.
+-   Handle low-level call failures explicitly.
+-   Avoid assuming external calls always succeed.
+
