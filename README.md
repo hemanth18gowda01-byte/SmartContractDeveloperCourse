@@ -907,3 +907,293 @@ For a real protocol, add:
 -   Gas snapshots for realistic batch sizes.
 -   Tests where a user changes or cancels an item after it was detected
     but before execution.
+
+------------------------------------------------------------------------
+
+## 10. Chainlink Automation and Chainlink CRE: the current direction
+
+Chainlink's current documentation directs developers from legacy
+Automation to **Chainlink Runtime Environment (CRE)**.
+
+CRE is an orchestration environment for building workflows. It uses a
+trigger-and-callback model, a CRE SDK (Go or TypeScript), and a
+decentralized network to coordinate workflow execution and capabilities.
+
+Official overview: [What is CRE?](https://docs.chain.link/cre/overview)
+
+### 10.1 CRE building blocks
+
+  -----------------------------------------------------------------------
+  Concept                             Meaning
+  ----------------------------------- -----------------------------------
+  Workflow                            The compiled unit of logic deployed
+                                      to CRE
+
+  Trigger                             The event that starts an execution
+
+  Callback                            The code that runs when the trigger
+                                      fires
+
+  Handler                             Connects a trigger to a callback
+
+  Workflow DON                        Coordinates workflow execution
+
+  Capability                          A service such as HTTP, EVM read,
+                                      or EVM write
+
+  Consensus                           Nodes independently execute and
+                                      aggregate verified results
+  -----------------------------------------------------------------------
+
+A CRE workflow is not simply a Solidity contract with a timer. It is
+offchain workflow code that can interact with external services and
+blockchains through capabilities.
+
+### 10.2 CRE triggers
+
+Common trigger families include:
+
+-   **Cron trigger:** Starts a workflow according to a schedule.
+-   **EVM log trigger:** Starts a workflow when a matching EVM event is
+    observed.
+-   **HTTP trigger:** Starts a workflow through an HTTP request, subject
+    to the supported configuration.
+-   **Solana log trigger:** Starts a workflow from a matching Solana
+    program event.
+
+Always consult the current trigger documentation for configuration and
+availability.
+
+### 10.3 CRE execution lifecycle
+
+A simplified workflow lifecycle:
+
+1.  A trigger fires.
+2.  The Workflow DON coordinates execution.
+3.  Each node runs the callback independently.
+4.  The callback invokes capabilities such as HTTP or EVM reads.
+5.  Results are verified and aggregated through consensus.
+6.  The workflow can prepare an onchain write.
+7.  The relevant write capability submits the transaction.
+8.  The target contract validates the call and updates state.
+
+CRE executions are independent. Do not rely on local variables from a
+previous workflow execution as persistent state. Store authoritative
+application state onchain or in an appropriate durable system.
+
+### 10.4 Why this matters to Solidity developers
+
+Your Solidity contract still defines the onchain rules. CRE can provide
+the orchestration that decides when to read, calculate, and submit a
+transaction.
+
+A useful separation is:
+
+-   Solidity: authorization, state transitions, accounting, and
+    invariants.
+-   CRE workflow: trigger handling, external data retrieval,
+    orchestration, and transaction submission.
+-   Blockchain: authoritative state and final execution record.
+
+------------------------------------------------------------------------
+
+## 11. CRE learning and implementation workflow
+
+The following is a practical route for a Solidity developer moving from
+legacy Automation concepts to CRE.
+
+### Step 1: Learn the CRE overview
+
+Read:
+
+-   [CRE overview](https://docs.chain.link/cre/overview)
+-   [CRE getting
+    started](https://docs.chain.link/cre/getting-started/overview)
+
+Understand workflows, triggers, callbacks, capabilities, simulation, and
+deployment.
+
+### Step 2: Install the CRE CLI
+
+Follow the official installation guide for your operating system:
+
+[CRE CLI
+installation](https://docs.chain.link/cre/getting-started/cli-installation)
+
+Use the version and commands in the current documentation. CLI commands
+and SDK versions can change.
+
+### Step 3: Build a cron-triggered workflow
+
+Start with a small workflow that runs on a schedule and logs a result.
+
+Learn:
+
+-   Trigger configuration.
+-   Handler registration.
+-   Callback arguments.
+-   Workflow configuration.
+-   Simulation and logs.
+
+Reference: [Cron
+trigger](https://docs.chain.link/cre/guides/workflows/triggers/cron-trigger)
+
+### Step 4: Read EVM state
+
+Create or deploy a simple Solidity contract with a public state
+variable. Use CRE's EVM read capability to retrieve that value.
+
+Reference: [EVM onchain
+read](https://docs.chain.link/cre/guides/evm/reads)
+
+### Step 5: Write to an EVM contract
+
+Create a contract with a narrowly scoped function, such as incrementing
+a counter or recording a scheduled execution. Use CRE's EVM write
+capability to submit a transaction.
+
+Reference: [EVM onchain
+write](https://docs.chain.link/cre/guides/evm/writes)
+
+### Step 6: Learn event-driven workflows
+
+Deploy a contract that emits an event. Configure an EVM log trigger to
+start a workflow when that event is observed.
+
+Reference: [EVM log
+trigger](https://docs.chain.link/cre/guides/workflows/triggers/evm-log-trigger)
+
+### Step 7: Simulate before deployment
+
+Use simulation to test the workflow, inspect logs, and validate behavior
+before requesting production deployment access.
+
+Reference: [Simulating
+workflows](https://docs.chain.link/cre/guides/operations/simulating-workflows)
+
+### Step 8: Study operational controls
+
+Learn how to request deployment access, link wallet keys if required,
+deploy, activate, pause, update, monitor, and delete workflows.
+
+Start at: [CRE workflow
+operations](https://docs.chain.link/cre/guides/operations/deploying-workflows)
+
+------------------------------------------------------------------------
+
+## 12. Example project: automated escrow release
+
+This project is a good bridge between Solidity and workflow automation.
+
+### 12.1 Requirements
+
+A buyer deposits funds into escrow. The contract stores a release
+timestamp. After the timestamp, an automated workflow can attempt to
+release funds to the seller.
+
+### 12.2 Suggested architecture
+
+``` text
+Buyer
+  |
+  | deposit funds + release time
+  v
+Escrow Solidity Contract
+  |
+  | stores amount, buyer, seller, releaseAt, status
+  |
+  +--------------------------+
+                             |
+                             v
+                    CRE Cron Workflow
+                             |
+                             | reads escrow state
+                             | checks releaseAt and status
+                             v
+                    CRE EVM Write Capability
+                             |
+                             | submits release transaction
+                             v
+                    Escrow.release()
+                             |
+                             | re-validates onchain
+                             | marks released
+                             | transfers funds
+                             v
+                           Seller
+```
+
+### 12.3 Contract responsibilities
+
+The escrow contract should:
+
+-   Store buyer, seller, amount, release time, and status.
+-   Accept deposits safely.
+-   Expose the data required by the workflow.
+-   Enforce that the escrow is funded and not already released.
+-   Enforce that the release time has passed.
+-   Prevent duplicate release.
+-   Handle failed transfers safely.
+-   Provide a dispute or cancellation path if required by the product
+    design.
+
+### 12.4 Workflow responsibilities
+
+The workflow should:
+
+-   Run on a suitable schedule or react to a relevant event.
+-   Read escrow state from the correct chain and contract.
+-   Determine which escrow is eligible.
+-   Submit the release transaction.
+-   Handle transaction errors and retries according to the service's
+    documented behavior.
+-   Avoid assuming that an earlier read guarantees the state is
+    unchanged at execution time.
+
+### 12.5 Important design decision
+
+Do not build an unbounded workflow that reads every escrow ever created.
+For a real application, consider event-driven indexing, bounded batches,
+pagination, or a queue of eligible IDs. The contract must still validate
+every release independently.
+
+------------------------------------------------------------------------
+
+## 13. More real-world use cases
+
+  -----------------------------------------------------------------------
+  Use case                Trigger or condition    Onchain action
+  ----------------------- ----------------------- -----------------------
+  DeFi liquidation        Position becomes        Liquidate eligible
+                          unhealthy               collateral
+
+  Auction settlement      Auction deadline passes Finalize winner and
+                                                  distribute funds
+
+  Subscription            Billing period becomes  Process a permitted
+                          due                     payment
+
+  Escrow                  Release condition is    Release locked assets
+                          satisfied               
+
+  Options                 Expiration is reached   Settle the option
+
+  Vault maintenance       Scheduled interval      Rebalance or update
+                                                  accounting
+
+  NFT reveal              Reveal condition is met Enable metadata reveal
+
+  DAO operations          Approved execution time Execute a queued
+                                                  proposal
+
+  Insurance               Verified claim          Process a payout
+                          condition               
+
+  Gaming                  Round completion event  Resolve the round
+  -----------------------------------------------------------------------
+
+These are architectural examples, not guarantees that every use case is
+suitable for full automation. Financial actions require careful
+validation, monitoring, and emergency controls.
+
+------------------------------------------------------------------------
