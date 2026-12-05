@@ -433,3 +433,242 @@ interface AutomationCompatibleInterface {
 The exact interface and imports should be checked against the version of
 the source code being studied. This is a historical interface reference,
 not a recommendation to deploy a new legacy upkeep.
+
+------------------------------------------------------------------------
+
+## 4. Historical trigger types
+
+Legacy Automation supported different ways to decide when an upkeep
+should run.
+
+### 4.1 Custom logic trigger
+
+The network periodically evaluated a contract's check logic. The
+contract determined whether a condition was satisfied.
+
+Examples:
+
+-   A position's health factor falls below a threshold.
+-   An auction has reached its end time.
+-   A vault has accumulated enough eligible work.
+-   A scheduled task is due.
+
+Use custom logic when the condition is derived from contract state and
+is not simply the occurrence of one particular event.
+
+### 4.2 Time-based trigger
+
+A time-based upkeep was configured to run on a schedule or interval.
+
+Examples:
+
+-   Run a maintenance function every hour.
+-   Process a batch once per day.
+-   Update a periodic state variable.
+-   Start a new game round at a configured cadence.
+
+A time-based trigger still results in a transaction. It does not mean
+the EVM itself has a timer.
+
+### 4.3 Log trigger
+
+A log trigger reacts to a matching event emitted by a contract.
+
+Example:
+
+``` solidity
+event OrderCreated(
+    uint256 indexed orderId,
+    address indexed trader,
+    uint256 amount
+);
+```
+
+A log-triggered workflow can use the event's address, topics, and data
+to identify relevant work. The target contract must still verify that
+the order exists, has not already been processed, and is eligible for
+execution.
+
+Events are useful signals, but they are not authoritative state. The
+contract's storage and validation rules remain authoritative.
+
+### 4.4 StreamsLookup (advanced historical feature)
+
+Legacy Automation could integrate with Chainlink Data Streams through a
+`StreamsLookup` flow. This allowed an upkeep to request a signed Data
+Streams report and use it during execution.
+
+A simplified conceptual sequence:
+
+1.  A trigger identifies an opportunity.
+2.  The check logic requests a Streams report.
+3.  The report is obtained through the configured data service.
+4.  The report is supplied to the execution path.
+5.  The target contract verifies the report with the appropriate
+    verifier.
+6.  The contract applies the business rule only if verification
+    succeeds.
+
+This is different from blindly trusting a price passed in calldata.
+Always verify signed reports using the correct onchain verifier and feed
+configuration.
+
+Reference: [Data Streams
+architecture](https://docs.chain.link/data-streams/architecture)
+
+------------------------------------------------------------------------
+
+## 5. Historical Automation architecture
+
+At a high level, the legacy architecture involved:
+
+1.  **Target contract:** Your Solidity contract, containing the business
+    logic.
+2.  **Automation nodes / DON:** Independent node operators that
+    monitored work and coordinated execution.
+3.  **Registry:** Onchain infrastructure that managed registered upkeeps
+    and execution.
+4.  **Trigger/check mechanism:** The method used to identify eligible
+    work.
+5.  **Transaction execution:** A transaction calling the target
+    contract.
+6.  **Funding and billing:** The upkeep's configured payment and
+    execution costs.
+
+The network did not gain unrestricted control over your contract. It
+could call the configured target function, but the target contract's own
+access controls and validations determined what the call could actually
+do.
+
+### 5.1 Why decentralized monitoring matters
+
+A single server can fail, be censored, lose connectivity, or be
+compromised. A decentralized oracle network uses multiple independent
+operators and a consensus mechanism to reduce dependence on one
+operator.
+
+Decentralization does not mean zero downtime or guaranteed execution at
+an exact second. Blockchain congestion, gas conditions, configuration
+errors, funding, chain reorganizations, and service availability can all
+affect execution.
+
+------------------------------------------------------------------------
+
+## 6. A historical Solidity example: time-based counter
+
+The following example demonstrates the legacy design pattern. It is
+intended for learning and code-reading. Do not register it as a new
+production Automation upkeep after the published sunset dates.
+
+### 6.1 Contract
+
+``` solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract LegacyTimeAutomationExample {
+    uint256 public immutable interval;
+    uint256 public lastTimeStamp;
+    uint256 public counter;
+
+    event TaskPerformed(
+        uint256 indexed counter,
+        uint256 timestamp
+    );
+
+    constructor(uint256 updateInterval) {
+        require(updateInterval > 0, "Interval must be positive");
+
+        interval = updateInterval;
+        lastTimeStamp = block.timestamp;
+    }
+
+    // Read-only condition check.
+    function checkUpkeep(
+        bytes calldata
+    )
+        external
+        view
+        returns (bool upkeepNeeded, bytes memory performData)
+    {
+        upkeepNeeded =
+            block.timestamp >= lastTimeStamp + interval;
+
+        performData = bytes("");
+    }
+
+    // State-changing execution.
+    function performUpkeep(bytes calldata) external {
+        // Re-check onchain. Never trust an earlier offchain check.
+        if (block.timestamp < lastTimeStamp + interval) {
+            return;
+        }
+
+        lastTimeStamp = block.timestamp;
+        counter++;
+
+        emit TaskPerformed(counter, block.timestamp);
+    }
+}
+```
+
+### 6.2 What happens
+
+Assume the interval is 60 seconds.
+
+-   Deployment records the initial timestamp.
+-   Before 60 seconds have passed, `checkUpkeep` returns `false`.
+-   Once the interval has passed, it returns `true`.
+-   An execution transaction calls `performUpkeep`.
+-   `performUpkeep` checks the interval again.
+-   If eligible, it updates the timestamp and increments the counter.
+
+### 6.3 Why the execution function re-checks
+
+Imagine the network checks the contract at time T and determines that
+work is due. Before its transaction is mined, another transaction
+updates the state. If the execution function blindly trusts the earlier
+result, it might perform stale or duplicate work.
+
+The execution function must be safe when called:
+
+-   Too early.
+-   More than once.
+-   After another actor has changed the state.
+-   With malformed or stale calldata.
+
+For some applications, returning without reverting is appropriate. For
+others, a custom error may be more suitable. Choose behavior
+deliberately and test it.
+
+------------------------------------------------------------------------
+
+## 7. Designing robust automation-compatible contracts
+
+Automation is an execution mechanism. It is not a substitute for good
+contract architecture.
+
+### 7.1 Make execution idempotent
+
+An operation is idempotent when repeating it does not produce an
+unintended additional effect.
+
+For example, a settlement function should not pay the same order twice.
+
+``` solidity
+mapping(uint256 => bool) public settled;
+
+function settle(uint256 orderId) external {
+    require(!settled[orderId], "Already settled");
+
+    // Verify that the order exists and is eligible.
+    // Mark it before making external calls.
+    settled[orderId] = true;
+
+    // Perform the settlement.
+}
+```
+
+The exact ordering depends on the design, but state should be updated
+before potentially reentrant external interactions when following
+checks-effects-interactions.
