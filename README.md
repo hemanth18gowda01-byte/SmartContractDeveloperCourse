@@ -210,3 +210,226 @@ contract DataLocationExample {
     }
 }
 ```
+
+<h1> Oracle Automation </h1>
++# Chainlink Automation in Blockchain
+
+## Developer Documentation: Concepts, Architecture, Solidity, Testing, Security, and the Move to CRE
+
+> **Documentation date:** 5 December 2026\
+> **Audience:** Solidity developers who understand basic smart contracts
+> and want to build automated onchain systems.\
+> **Primary tools discussed:** Solidity, Foundry, Anvil, Chainlink
+> services, and the Chainlink Runtime Environment (CRE).
+
+------------------------------------------------------------------------
+
+## 1. Executive summary
+
+A smart contract does not wake itself up. It executes only when a
+transaction calls it. A contract can store a deadline, observe a price,
+or record that a loan is overdue, but it cannot independently submit a
+transaction when one of those conditions becomes true.
+
+Automation solves this execution problem.
+
+Historically, **Chainlink Automation** provided a decentralized network
+that monitored registered smart contracts, checked whether predefined
+conditions were satisfied, and submitted transactions to execute the
+required contract logic. The contract remained responsible for enforcing
+the actual business rules.
+
+**Important lifecycle update:** Chainlink's current documentation states
+that Automation v1.x sunsets on **30 June 2026** and Automation v2.1
+sunsets on **31 July 2026** (testnet: 24 June 2026). Those dates have
+passed as of this document's date. Chainlink directs developers to
+migrate to the **Chainlink Runtime Environment (CRE)**. Therefore:
+
+-   Learn the Automation concepts and interfaces because they explain a
+    large amount of existing Solidity code and historical integrations.
+-   Do not start a new production integration by blindly copying an old
+    `AutomationCompatibleInterface` / `checkUpkeep` / `performUpkeep`
+    tutorial.
+-   For a new Chainlink workflow, study CRE triggers, callbacks,
+    capabilities, consensus, EVM reads, and EVM writes.
+-   Check the current official documentation and network support before
+    deploying anything.
+
+Official lifecycle notice: [Chainlink Automation
+introduction](https://docs.chain.link/chainlink-automation/introduction)\
+Migration guide: [Migrate from Chainlink Automation to
+CRE](https://docs.chain.link/cre/reference/cla-migration)
+
+------------------------------------------------------------------------
+
+## 2. The problem: why smart contracts need automation
+
+Consider a time-locked vault:
+
+1.  Alice deposits tokens.
+2.  The contract records that the funds can be released after 30 days.
+3.  Thirty days pass.
+4.  Alice expects the vault to release the funds.
+
+The passage of time does not execute Solidity code. Even after 30 days,
+the contract state remains unchanged until a transaction calls a
+function.
+
+The same limitation appears in many applications:
+
+-   A lending protocol must liquidate an unhealthy position.
+-   An options protocol must settle an expired option.
+-   A subscription contract must process a due payment.
+-   An escrow must release funds after a deadline.
+-   A DeFi protocol must rebalance a position when a condition is met.
+-   A game must resolve a round after its closing time.
+
+A user or an external service could submit the transaction manually. But
+this creates operational problems: users may forget, be offline, lack
+gas, or have no incentive to execute someone else's task.
+
+An automation network provides a decentralized execution service. It
+monitors for eligible work and submits transactions when its conditions
+and policies allow.
+
+### 2.1 Automation does not make a contract autonomous
+
+Automation is not a background thread inside the EVM. It is an external
+network that interacts with the blockchain through transactions.
+
+The distinction is important:
+
+  -----------------------------------------------------------------------
+  Smart contract                      Automation network
+  ----------------------------------- -----------------------------------
+  Stores authoritative state          Observes state and trigger
+                                      conditions
+
+  Defines what is allowed             Determines when to attempt
+                                      execution
+
+  Validates inputs and permissions    Submits an execution transaction
+
+  Enforces invariants                 Does not replace contract security
+
+  Emits events and updates state      Observes configured events or
+                                      conditions
+  -----------------------------------------------------------------------
+
+The contract must remain safe even if an automation transaction is
+delayed, repeated, or submitted with unexpected data.
+
+------------------------------------------------------------------------
+
+## 3. Historical Chainlink Automation: core concepts
+
+This section explains the legacy Automation architecture. It is useful
+for understanding older projects, tutorials, audits, and the
+`checkUpkeep` / `performUpkeep` design pattern.
+
+### 3.1 Upkeep
+
+An **upkeep** was a registered automation task. It connected:
+
+-   A target smart contract.
+-   A trigger type and configuration.
+-   Optional check data.
+-   Execution gas and funding settings.
+-   A Chainlink Automation registry.
+
+For example, an upkeep could tell the network to monitor a contract and
+execute its `performUpkeep` function when `checkUpkeep` reports that a
+task is ready.
+
+### 3.2 `checkUpkeep`
+
+`checkUpkeep(bytes calldata checkData)` is the read-only
+condition-checking function in the legacy custom-logic pattern.
+
+It answers:
+
+> Is there work that should be performed now?
+
+A typical implementation:
+
+``` solidity
+function checkUpkeep(
+    bytes calldata checkData
+)
+    external
+    view
+    returns (bool upkeepNeeded, bytes memory performData)
+{
+    upkeepNeeded = block.timestamp >= lastTimeStamp + interval;
+    performData = checkData;
+}
+```
+
+Important properties:
+
+-   It should not modify contract state.
+-   It should be deterministic from the relevant chain state and
+    supplied data.
+-   It should be efficient because it may be evaluated repeatedly.
+-   It should return `false` when no work is required.
+-   It should not be treated as an authorization boundary.
+
+### 3.3 `performUpkeep`
+
+`performUpkeep(bytes calldata performData)` is the state-changing
+execution function in the legacy pattern.
+
+It performs the work after an upkeep is selected.
+
+``` solidity
+function performUpkeep(bytes calldata performData) external {
+    // Re-check the condition onchain.
+    if (block.timestamp < lastTimeStamp + interval) {
+        return;
+    }
+
+    lastTimeStamp = block.timestamp;
+    counter++;
+
+    emit TaskPerformed(counter, block.timestamp);
+}
+```
+
+**Always validate the condition again inside `performUpkeep`.** The
+state can change between an offchain check and the execution transaction
+being mined. A check result is not a guarantee that the condition
+remains true.
+
+### 3.4 `checkData` and `performData`
+
+These are arbitrary byte arrays used to pass configuration or execution
+information.
+
+-   `checkData` is supplied when the upkeep is configured. It can
+    identify what the checker should inspect.
+-   `performData` is returned by the check and passed to the execution
+    function.
+
+Do not assume these values are trusted. Decode them carefully, validate
+bounds, and verify that the decoded data is still valid against current
+onchain state.
+
+### 3.5 Automation-compatible interface
+
+Legacy custom-logic contracts commonly implemented:
+
+``` solidity
+interface AutomationCompatibleInterface {
+    function checkUpkeep(
+        bytes calldata checkData
+    )
+        external
+        returns (bool upkeepNeeded, bytes memory performData);
+
+    function performUpkeep(bytes calldata performData) external;
+}
+```
+
+The exact interface and imports should be checked against the version of
+the source code being studied. This is a historical interface reference,
+not a recommendation to deploy a new legacy upkeep.
