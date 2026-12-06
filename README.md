@@ -1370,3 +1370,88 @@ callback, consensus, EVM read, and EVM write model. Never rely on a
 tutorial's age or code alone: verify the current lifecycle, network
 support, and deployment requirements in Chainlink's official
 documentation.
+
+# Non-Fungible Tokens (NFTs)
+
+## Technical Documentation for Ethereum and Solidity Developers
+
+**Level:** Beginner to intermediate
+
+## 1. Introduction
+
+A **Non-Fungible Token (NFT)** is a blockchain token that represents a
+distinct item or record. Unlike interchangeable tokens, each NFT is
+distinguishable by its token identifier and contract address.
+
+NFTs can represent digital collectibles, artwork, game items,
+memberships, event tickets, certificates, or claims associated with
+physical assets.
+
+An NFT does not automatically contain the image or asset it represents.
+A smart contract usually records ownership and token information, while
+metadata and media may be stored separately.
+
+### Key properties
+
+-   **Uniqueness:** A token is identified by a token ID within its
+    contract.
+-   **Ownership tracking:** The contract records the address that owns a
+    token.
+-   **Transferability:** Tokens can be transferred according to contract
+    rules.
+-   **Verifiability:** Blockchain data can be used to verify ownership
+    and transaction history.
+-   **Programmability:** Smart contracts define minting, transfer,
+    approval, and other rules.
+
+Uniqueness is scoped to a contract and token ID. The same token ID can
+exist in many contracts.
+
+## 2. Fungible Tokens vs. NFTs
+
+A fungible asset is interchangeable with another unit of the same type
+and value. ETH and ERC-20 tokens generally follow this model.
+
+An NFT is individually identifiable. Token ID `101` is distinct from
+token ID `102`, even if both belong to the same collection.
+
+  -----------------------------------------------------------------------
+  Property                ERC-20                  ERC-721
+  ----------------------- ----------------------- -----------------------
+  Identity                Units are               Each token has an
+                          interchangeable         identifier
+
+  Balance                 Quantity per address    Ownership of individual
+                                                  token IDs
+
+  Typical use             Currency, utility,      Collectibles, tickets,
+                          governance              unique assets
+
+  Transfer                Transfer an amount      Transfer a specific
+                                                  token
+  -----------------------------------------------------------------------
+
+ERC-1155 can support both fungible and non-fungible token patterns.
+
+## 3. How an NFT Works
+
+An NFT system commonly has four components:
+
+1.  **Smart contract:** Defines ownership, token IDs, permissions, and
+    transfer rules.
+2.  **Blockchain:** Stores contract state and transaction history.
+3.  **Metadata:** Describes the token, often with a name, description,
+    image, and attributes.
+4.  **Media storage:** Holds the image, video, audio, or other content
+    referenced by metadata.
+
+For example, a contract may mint token ID `42` to Alice. The contract
+records Alice as the owner. Its `tokenURI` may point to a JSON metadata
+file, and that JSON may point to an image.
+
+The image is not necessarily stored on-chain. The contract may only
+store or generate a URI.
+
+**NFT ownership is not automatically copyright ownership.** Copyright
+and commercial rights depend on the applicable licence, agreement, and
+law.
