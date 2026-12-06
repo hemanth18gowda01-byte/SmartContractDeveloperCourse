@@ -1706,3 +1706,244 @@ record, updates related state, and emits a `Transfer` event to the zero
 address.
 
 Burning does not necessarily delete off-chain media or metadata.
+
+## 10. Marketplaces and Approvals
+
+A marketplace generally needs permission to transfer an NFT when a sale
+completes.
+
+Typical listing flow:
+
+1.  The owner approves the marketplace contract or operator.
+2.  The marketplace records a listing or order.
+3.  A buyer accepts the order and pays.
+4.  The marketplace verifies the order and payment.
+5.  The NFT is transferred to the buyer.
+6.  Funds are distributed according to marketplace rules.
+
+### Approval risks
+
+-   Verify the contract address before approving.
+-   Understand whether approval applies to one token or all tokens.
+-   Avoid approving unknown contracts.
+-   Revoke approvals that are no longer needed.
+-   Review marketplace transfer and payment logic.
+
+An operator approval can grant broad authority over an owner's NFTs in
+that contract.
+
+## 11. Building an NFT Contract with Solidity
+
+For development, use a reviewed implementation such as OpenZeppelin
+Contracts rather than writing token-standard logic from scratch.
+
+### Example: Minimal ERC-721 contract
+
+This example uses OpenZeppelin Contracts 5.x-style APIs. Install a
+compatible version before compiling.
+
+``` solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {ERC721} from
+    "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+
+import {Ownable} from
+    "@openzeppelin/contracts/access/Ownable.sol";
+
+contract MyNFT is ERC721, Ownable {
+    uint256 private nextTokenId;
+
+    constructor()
+        ERC721("MyNFT", "MNFT")
+        Ownable(msg.sender)
+    {}
+
+    function mint(address to) external onlyOwner {
+        uint256 tokenId = nextTokenId;
+        nextTokenId++;
+
+        _safeMint(to, tokenId);
+    }
+}
+```
+
+### Explanation
+
+-   `ERC721`: Imports the standard token implementation.
+-   `Ownable`: Restricts minting to the contract owner.
+-   `nextTokenId`: Tracks the next token ID.
+-   Constructor: Sets the collection name and symbol and assigns
+    ownership.
+-   `mint`: Allocates an ID and safely mints the NFT.
+
+This is a learning example, not a complete production system. It does
+not implement payments, royalties, metadata management, supply limits,
+or a marketplace.
+
+### Foundry workflow
+
+``` bash
+forge init nft-project
+cd nft-project
+
+forge install OpenZeppelin/openzeppelin-contracts
+
+forge build
+forge test
+```
+
+Check the installed OpenZeppelin version and remappings before
+compiling. Pin dependency versions for reproducible builds.
+
+## 12. Security Considerations
+
+NFT contracts can hold valuable assets and interact with untrusted
+contracts. Security matters at both the smart-contract and application
+layers.
+
+### Access control
+
+Restrict privileged functions such as minting, pausing, changing
+metadata, and withdrawing funds. Use explicit roles or a suitable
+access-control library.
+
+### Reentrancy
+
+External calls can allow another contract to call back before an
+operation has completed.
+
+-   Validate and update state carefully.
+-   Follow checks-effects-interactions where appropriate.
+-   Consider a reentrancy guard when the design requires it.
+-   Test malicious receiver behavior.
+
+### Safe minting and transfers
+
+ERC-721 safe operations check whether a contract recipient implements
+the expected receiver interface. Receiver callbacks are still external
+calls and must be included in the threat model.
+
+### Metadata control
+
+If an administrator can change the base URI or metadata, the
+administrator may be able to change what users see. Document update
+permissions and consider immutable or constrained metadata designs.
+
+### Approval abuse
+
+Users may grant broad operator permissions. Interfaces should
+communicate approval scope and provide a way to revoke approvals.
+
+### Signature and replay risks
+
+For off-chain signatures, bind signatures to the intended chain,
+contract, action, signer, and nonce. Include deadlines where appropriate
+and prevent replay.
+
+### Randomness
+
+Do not use predictable block values as secure randomness for valuable
+NFT traits or allocation. Use an appropriate verifiable randomness
+design when unpredictability matters.
+
+### Denial of service and gas limits
+
+Avoid operations that iterate over an unbounded number of tokens or
+users. Large loops can exceed the block gas limit.
+
+### Upgradeability
+
+Upgradeable contracts introduce administrator and storage-layout risks.
+Define who can upgrade, how upgrades are approved, and how users are
+informed.
+
+## 13. Testing an NFT Contract
+
+Test expected behavior, access control, edge cases, and adversarial
+interactions.
+
+  -----------------------------------------------------------------------
+  Test                                Expected result
+  ----------------------------------- -----------------------------------
+  Mint to a valid address             Ownership is assigned
+
+  Query an existing token             Correct owner is returned
+
+  Query a nonexistent token           Call reverts
+
+  Transfer by owner                   Ownership changes
+
+  Transfer by approved address        Transfer succeeds within approval
+                                      scope
+
+  Transfer by unauthorized address    Call reverts
+
+  Approve an operator                 Operator approval is recorded
+
+  Revoke operator approval            Operator can no longer transfer
+
+  Safe mint to compatible receiver    Mint succeeds
+
+  Safe mint to incompatible contract  Operation reverts
+
+  Burn an existing token              Token no longer has an owner
+
+  Call owner-only mint from another   Call reverts
+  account                             
+  -----------------------------------------------------------------------
+
+### Foundry test fragment
+
+``` solidity
+function testMintAssignsOwnership() public {
+    address recipient = address(0xBEEF);
+
+    vm.prank(owner);
+    nft.mint(recipient);
+
+    assertEq(nft.ownerOf(0), recipient);
+}
+```
+
+This fragment assumes a test contract with `owner`, `nft`, and setup
+code already defined.
+
+Additional techniques include fuzz testing, invariant testing, malicious
+receiver tests, static analysis, and independent review.
+
+## 14. Common Use Cases
+
+-   **Digital collectibles:** Individually identifiable digital items.
+-   **Gaming:** Items, characters, or assets that players can hold and
+    transfer.
+-   **Membership:** Credentials used to access a service or community.
+-   **Tickets:** Unique event passes with rules for resale, entry, and
+    refunds.
+-   **Certificates:** References to credentials or attestations, with
+    issuer verification and revocation rules.
+-   **Real-world asset representation:** Tokens associated with physical
+    assets. A token alone does not guarantee legal ownership or control
+    of the physical asset; legal agreements and reliable off-chain
+    processes are required.
+
+## 15. Limitations and Design Considerations
+
+-   **Key management:** Losing control of a wallet can mean losing
+    practical control of its tokens.
+-   **Metadata availability:** Off-chain content can become unavailable.
+-   **Legal rights:** Token ownership and intellectual-property rights
+    are different concepts.
+-   **Privacy:** Public blockchain data is visible and may be linkable
+    to real-world identities.
+-   **Fees:** Minting and transferring can require transaction fees.
+-   **User experience:** Wallets, approvals, and network selection can
+    be confusing.
+-   **Compatibility:** Marketplaces may support different standards and
+    optional extensions.
+-   **Regulation and tax:** Requirements depend on jurisdiction and use
+    case.
+
+Start with the asset and user requirements, then choose the token
+standard and storage architecture.
