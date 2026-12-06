@@ -1947,3 +1947,81 @@ receiver tests, static analysis, and independent review.
 
 Start with the asset and user requirements, then choose the token
 standard and storage architecture.
+
+## 16. Glossary
+
+  -----------------------------------------------------------------------
+  Term                                Meaning
+  ----------------------------------- -----------------------------------
+  NFT                                 Non-Fungible Token
+
+  ERC                                 Ethereum Request for Comment; a
+                                      proposal or standard in the
+                                      Ethereum ecosystem
+
+  ERC-721                             Standard interface for non-fungible
+                                      tokens
+
+  ERC-1155                            Multi-token standard supporting
+                                      multiple token types
+
+  Token ID                            Identifier for a token within a
+                                      contract
+
+  Mint                                Create a token
+
+  Burn                                Destroy or remove a token
+
+  Metadata                            Data describing a token
+
+  URI                                 Uniform Resource Identifier; a
+                                      reference to a resource
+
+  IPFS                                InterPlanetary File System, a
+                                      content-addressed storage and
+                                      distribution system
+
+  CID                                 Content Identifier used by IPFS
+
+  Owner                               Address recorded by the contract as
+                                      owning a token
+
+  Approval                            Permission for another address to
+                                      transfer a token
+
+  Operator                            Address approved to manage an
+                                      owner's tokens in a contract
+
+  Smart contract                      Program deployed and executed on a
+                                      blockchain
+
+  Gas                                 Resource cost for executing
+                                      blockchain operations
+  -----------------------------------------------------------------------
+
+## 17. Further Reading
+
+-   [EIP-721: Non-Fungible Token
+    Standard](https://eips.ethereum.org/EIPS/eip-721)
+-   [EIP-1155: Multi Token
+    Standard](https://eips.ethereum.org/EIPS/eip-1155)
+-   [OpenZeppelin Contracts
+    Documentation](https://docs.openzeppelin.com/contracts/)
+-   [OpenZeppelin ERC-721
+    API](https://docs.openzeppelin.com/contracts/5.x/api/token/erc721)
+-   [Ethereum Developer
+    Docum
+entation](https://ethereum.org/developers/docs/)
+-   [IPFS Documentation](https://docs.ipfs.tech/)
+
+## Conclusion
+
+NFTs are blockchain-based tokens representing individually identifiable
+assets or records. ERC-721 is commonly used when every token is
+distinct, while ERC-1155 is useful when one contract manages multiple
+token types and batch operations.
+
+A reliable NFT application requires more than deploying a token
+contract. Developers must design ownership rules, metadata storage,
+access control, transfer behavior, security, testing, and user
+experience as one complete system.
