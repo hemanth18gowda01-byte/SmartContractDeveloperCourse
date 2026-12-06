@@ -1549,3 +1549,82 @@ Important functions:
   Traditional NFT collection compatibility         ERC-721
 
 The correct choice depends on the asset and transfer model.
+
+## 6. ERC-721 in Detail
+
+ERC-721 defines a common interface for non-fungible tokens.
+
+### Core concepts
+
+-   **Contract address:** Identifies the NFT collection contract.
+-   **Token ID:** Identifies an NFT within that contract.
+-   **Owner:** Address currently recorded as the token owner.
+-   **Approval:** Permission for another address to transfer a
+    particular token.
+-   **Operator approval:** Permission for an operator to manage all of
+    an owner's NFTs in that contract, subject to the standard.
+
+### Important interface functions
+
+``` solidity
+function balanceOf(address owner)
+    external view returns (uint256);
+
+function ownerOf(uint256 tokenId)
+    external view returns (address);
+
+function transferFrom(
+    address from,
+    address to,
+    uint256 tokenId
+) external;
+
+function safeTransferFrom(
+    address from,
+    address to,
+    uint256 tokenId
+) external;
+
+function approve(address to, uint256 tokenId) external;
+
+function setApprovalForAll(
+    address operator,
+    bool approved
+) external;
+
+function tokenURI(uint256 tokenId)
+    external view returns (string memory);
+```
+
+These are interface examples, not a complete implementation. A compliant
+contract must also implement required events, interface detection,
+authorization rules, and other standard requirements.
+
+### ERC-721 events
+
+-   `Transfer(address indexed from, address indexed to, uint256 indexed tokenId)`
+-   `Approval(address indexed owner, address indexed approved, uint256 indexed tokenId)`
+-   `ApprovalForAll(address indexed owner, address indexed operator, bool approved)`
+
+Events allow external applications to monitor token activity.
+
+## 7. ERC-1155 in Detail
+
+ERC-1155 represents balances using an account and token ID.
+
+For example, a game contract might use ID `1` for a sword, ID `2` for
+gold coins, and ID `3` for health potions. A balance is associated with
+both the account and the ID.
+
+Illustrative storage model:
+
+``` solidity
+mapping(uint256 id => mapping(address account => uint256))
+    private balances;
+```
+
+This is not a complete ERC-1155 implementation.
+
+When safe transfers send tokens to a smart contract, the recipient must
+implement the appropriate receiver interface. This helps prevent tokens
+being sent to contracts that cannot handle them.
