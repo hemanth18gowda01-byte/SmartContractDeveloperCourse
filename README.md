@@ -1455,3 +1455,97 @@ store or generate a URI.
 **NFT ownership is not automatically copyright ownership.** Copyright
 and commercial rights depend on the applicable licence, agreement, and
 law.
+## 4. NFT Architecture
+
+``` text
+                 User / Wallet
+                       |
+                       | Transaction
+                       v
+                NFT Smart Contract
+                 (ERC-721 / 1155)
+                       |
+             ---------------------
+             |                   |
+             v                   v
+       Ownership State      Token Metadata URI
+             |                   |
+             v                   v
+          Blockchain       Metadata JSON
+                                 |
+                                 v
+                           Media Storage
+                         (IPFS / HTTPS / etc.)
+                                 |
+                                 v
+                           Image / Media
+```
+
+### On-chain data
+
+-   Contract address
+-   Token ID
+-   Owner address
+-   Approval information
+-   Transfer history through events
+-   Token URI or data used to construct it
+
+### Off-chain data
+
+-   Images and videos
+-   Long descriptions
+-   Attributes and traits
+-   Large documents and media files
+
+The on-chain/off-chain split affects cost, availability, privacy, and
+trust assumptions.
+
+## 5. NFT Standards
+
+Token standards define common interfaces so wallets, marketplaces, and
+other contracts can interact with tokens consistently.
+
+### ERC-721
+
+ERC-721 is a widely used standard for individually identifiable,
+non-fungible tokens.
+
+Important functions:
+
+-   `balanceOf(owner)`: returns the number of NFTs owned by an address.
+-   `ownerOf(tokenId)`: returns the owner of a token ID.
+-   `transferFrom(from, to, tokenId)`: transfers a token.
+-   `safeTransferFrom(from, to, tokenId)`: transfers with a receiver
+    compatibility check.
+-   `approve(to, tokenId)`: approves an address for one token.
+-   `setApprovalForAll(operator, approved)`: grants or revokes operator
+    approval.
+-   `tokenURI(tokenId)`: returns the token metadata URI.
+
+### ERC-1155
+
+ERC-1155 is a multi-token standard. One contract can manage multiple
+token IDs, including fungible, semi-fungible, and non-fungible token
+types.
+
+Important functions:
+
+-   `balanceOf(account, id)`: returns an account's balance for a token
+    ID.
+-   `balanceOfBatch(accounts, ids)`: reads multiple balances.
+-   `safeTransferFrom(from, to, id, value, data)`: transfers a quantity
+    of a token ID.
+-   `safeBatchTransferFrom(...)`: transfers multiple token IDs in one
+    operation.
+-   `setApprovalForAll(operator, approved)`: manages operator approval.
+
+### Choosing a standard
+
+  Requirement                                      Common choice
+  ------------------------------------------------ ---------------
+  Every item has distinct identity and ownership   ERC-721
+  One contract manages multiple token types        ERC-1155
+  Batch transfers are important                    ERC-1155
+  Traditional NFT collection compatibility         ERC-721
+
+The correct choice depends on the asset and transfer model.
