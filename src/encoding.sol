@@ -36,43 +36,59 @@ pragma solidity ^0.8.35;
 // Or put another way, we ABI encode it.
 
 contract Encoding {
-    function combineStrings(string memory a, string memory b) public pure returns(string memory){
+    function combineStrings(string memory a, string memory b) public pure returns (string memory) {
         return string(abi.encodePacked(a, b));
     }
-    function encodeNumber (uint256 a) public pure returns(bytes memory){
+
+    function encodeNumber(uint256 a) public pure returns (bytes memory) {
         return abi.encode(a);
     }
-    function encodeString(string memory a) public pure returns(bytes memory){
+
+    function encodeString(string memory a) public pure returns (bytes memory) {
         return abi.encode(a);
     }
-    function encodeStringAndNumber(string memory a, uint256 b) public pure returns(bytes memory){
+
+    function encodeStringAndNumber(string memory a, uint256 b) public pure returns (bytes memory) {
         return abi.encode(a, b);
     }
-    function encodeStringAndNumberAndAddress(string memory a, uint256 b, address c) public pure returns(bytes memory){
+
+    function encodeStringAndNumberAndAddress(string memory a, uint256 b, address c) public pure returns (bytes memory) {
         return abi.encode(a, b, c);
     }
-    function encodePackedString(string memory a) public pure returns(bytes memory){
+
+    function encodePackedString(string memory a) public pure returns (bytes memory) {
         return abi.encodePacked(a);
     }
-    function encodePackedStringAndNumber(string memory a, uint256 b) public pure returns(bytes memory){
+
+    function encodePackedStringAndNumber(string memory a, uint256 b) public pure returns (bytes memory) {
         return abi.encodePacked(a, b);
     }
-    function encodePackedStringAndNumberAndAddress(string memory a, uint256 b, address c) public pure returns(bytes memory){
+
+    function encodePackedStringAndNumberAndAddress(string memory a, uint256 b, address c)
+        public
+        pure
+        returns (bytes memory)
+    {
         return abi.encodePacked(a, b, c);
     }
-    function decodeString(bytes memory data) public pure returns(string memory){
+
+    function decodeString(bytes memory data) public pure returns (string memory) {
         return abi.decode(data, (string));
     }
-    function decodeStringAndNumber(bytes memory data) public pure returns(string memory, uint256){
+
+    function decodeStringAndNumber(bytes memory data) public pure returns (string memory, uint256) {
         return abi.decode(data, (string, uint256));
     }
-    function multiStringEncode(string[] memory strings) public pure returns(bytes memory){
+
+    function multiStringEncode(string[] memory strings) public pure returns (bytes memory) {
         return abi.encode(strings);
     }
-    function multiStringDecode(bytes memory data) public pure returns(string memory, string memory, string memory){
+
+    function multiStringDecode(bytes memory data) public pure returns (string memory, string memory, string memory) {
         return abi.decode(data, (string, string, string));
     }
-    function multiStringCastPacked(bytes memory data) public pure returns (string memory){
+
+    function multiStringCastPacked(bytes memory data) public pure returns (string memory) {
         return abi.decode(data, (string));
     }
 }
