@@ -1,9 +1,12 @@
 //SPDX-License-Identifier:MIT
 pragma solidity ^0.8.35;
 
-// When we send a transaction, it is "compiled" down to bytecode and sent in a "data" object of the transaction.
-// That data object now governs how future transactions will interact with it.
-// For example: https://etherscan.io/tx/0x112133a0a74af775234c077c397c8b75850ceb61840b33b23ae06b753da40490
+/*
+Encoding and Decoding in Solidity
+*/
+    // When we send a transaction, it is "compiled" down to bytecode and sent in a "data" object of the transaction.
+    // That data object now governs how future transactions will interact with it.
+    // For example: https://etherscan.io/tx/0x112133a0a74af775234c077c397c8b75850ceb61840b33b23ae06b753da40490
 
 // Now, in order to read and understand these bytes, you need a special reader.
 // This is supposed to be a new contract? How can you tell?
