@@ -35,4 +35,18 @@ pragma solidity ^0.8.18;
 // In this function, we encode the number one to what it'll look like in binary
 // Or put another way, we ABI encode it.
 
-contract Encoding {}
+contract Encoding {
+    function combineStrings() public pure returns(string memory){}
+    function encodeNumber () public pure returns(bytes memory){}
+    function encodeString() public pure returns(bytes memory){}
+    function encodeStringAndNumber() public pure returns(bytes memory){}
+    function encodeStringAndNumberAndAddress() public pure returns(bytes memory){}
+    function encodePackedString() public pure returns(bytes memory){}
+    function encodePackedStringAndNumber() public pure returns(bytes memory){}
+    function encodePackedStringAndNumberAndAddress() public pure returns(bytes memory){}
+    function decodeString() public pure returns(string memory){}
+    function decodeStringAndNumber() public pure returns(string memory, uint256){}
+    function multiStringEncode() public pure returns(bytes memory){}
+    function multiStringDecode() public pure returns(string memory, string memory, string memory){}
+    function multiStringCastPacked() public pure returns (string memory){}
+}
