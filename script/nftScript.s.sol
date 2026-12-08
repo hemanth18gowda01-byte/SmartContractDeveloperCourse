@@ -2,7 +2,7 @@
 pragma solidity ^0.8.20;
 
 import {Script} from "forge-std/Script.sol";
-import {BasicNFT} from "../src/BasicNFT.sol";
+import {BasicNFT} from "../src/NFT/nft.sol";
 
 contract DeployBasicNFT is Script {
 
