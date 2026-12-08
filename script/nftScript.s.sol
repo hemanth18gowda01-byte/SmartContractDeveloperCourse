@@ -5,9 +5,7 @@ import {Script} from "forge-std/Script.sol";
 import {BasicNFT} from "../src/NFT/nft.sol";
 
 contract DeployBasicNFT is Script {
-
     function run() external {
-
         vm.startBroadcast();
 
         BasicNFT nft = new BasicNFT();

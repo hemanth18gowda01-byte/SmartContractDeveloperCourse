@@ -5,7 +5,6 @@ import {Test} from "forge-std/Test.sol";
 import {BasicNFT} from "../src/NFT/nft.sol";
 
 contract BasicNFTTest is Test {
-
     BasicNFT nft;
 
     address alice = address(1);
@@ -16,7 +15,6 @@ contract BasicNFTTest is Test {
     }
 
     function testMintNFT() public {
-
         vm.prank(alice);
 
         nft.mintNFT();
@@ -25,7 +23,6 @@ contract BasicNFTTest is Test {
     }
 
     function testMintMultipleNFTs() public {
-
         vm.startPrank(alice);
 
         nft.mintNFT();
@@ -38,7 +35,6 @@ contract BasicNFTTest is Test {
     }
 
     function testDifferentUsersMintNFTs() public {
-
         vm.prank(alice);
         nft.mintNFT();
 
