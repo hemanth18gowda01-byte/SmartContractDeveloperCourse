@@ -1,9 +1,7 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
 contract Escrow {
-
     address public immutable buyer;
     address public immutable seller;
 
@@ -47,12 +45,7 @@ contract Escrow {
         status = Status.Created;
     }
 
-    function deposit()
-        external
-        payable
-        onlyBuyer
-        inStatus(Status.Created)
-    {
+    function deposit() external payable onlyBuyer inStatus(Status.Created) {
         require(msg.value > 0, "Zero deposit");
 
         amount = msg.value;
@@ -61,33 +54,25 @@ contract Escrow {
         emit Deposited(msg.sender, msg.value);
     }
 
-    function release()
-        external
-        onlyBuyer
-        inStatus(Status.Funded)
-    {
+    function release() external onlyBuyer inStatus(Status.Funded) {
         status = Status.Released;
 
         uint256 payment = amount;
         amount = 0;
 
-        (bool success, ) = payable(seller).call{value: payment}("");
+        (bool success,) = payable(seller).call{value: payment}("");
         require(success, "Transfer failed");
 
         emit Released(seller, payment);
     }
 
-    function refund()
-        external
-        onlyBuyer
-        inStatus(Status.Funded)
-    {
+    function refund() external onlyBuyer inStatus(Status.Funded) {
         status = Status.Refunded;
 
         uint256 payment = amount;
         amount = 0;
 
-        (bool success, ) = payable(buyer).call{value: payment}("");
+        (bool success,) = payable(buyer).call{value: payment}("");
         require(success, "Refund failed");
 
         emit Refunded(buyer, payment);
