@@ -2025,3 +2025,69 @@ A reliable NFT application requires more than deploying a token
 contract. Developers must design ownership rules, metadata storage,
 access control, transfer behavior, security, testing, and user
 experience as one complete system.
+
+
+# Simple Decentralized Raffle
+
+A simple Ethereum-based raffle application built using Solidity and Foundry.
+
+## Features
+
+- Users enter the raffle by paying ETH.
+- Entry fee is fixed during deployment.
+- Minimum two participants are required.
+- Only the owner can select the winner.
+- Winner receives the complete ETH prize pool.
+- Participants are cleared after each round.
+
+## Tech Stack
+
+- Solidity 0.8.24
+- Foundry
+- Ethereum
+- Anvil
+
+
+
+Build the project:
+
+```bash
+forge build
+```
+
+## Testing
+
+Run all test cases:
+
+```bash
+forge test -vvv
+```
+
+Generate gas report:
+
+```bash
+forge test --gas-report
+```
+
+## Raffle Workflow
+
+1. Deploy the contract.
+2. Users call `enter()` with the required ETH.
+3. The ETH accumulates in the contract.
+4. Owner calls `pickWinner()`.
+5. A participant is selected.
+6. The winner receives the prize pool.
+7. The player array is cleared for the next round.
+
+## Important Functions
+
+| Function | Description |
+|---|---|
+| enter() | Enter the raffle |
+| pickWinner() | Select and pay winner |
+| getPlayers() | Return participants |
+| getPlayersCount() | Return participant count |
+
+
+
+
