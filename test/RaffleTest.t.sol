@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
@@ -6,7 +5,6 @@ import {Test} from "forge-std/Test.sol";
 import {Raffle} from "../src/Raffle.sol";
 
 contract RaffleTest is Test {
-
     Raffle raffle;
 
     address owner = address(1);
@@ -88,25 +86,16 @@ contract RaffleTest is Test {
         // Set predictable randomness for this test
         vm.prevrandao(123);
 
-        uint256 randomIndex =
-            uint256(
-                keccak256(
-                    abi.encode(uint256(123), address(raffle))
-                )
-            ) % 2;
+        uint256 randomIndex = uint256(keccak256(abi.encode(uint256(123), address(raffle)))) % 2;
 
-        address expectedWinner =
-            randomIndex == 0 ? player1 : player2;
+        address expectedWinner = randomIndex == 0 ? player1 : player2;
 
         uint256 balanceBefore = expectedWinner.balance;
 
         vm.prank(owner);
         raffle.pickWinner();
 
-        assertEq(
-            expectedWinner.balance,
-            balanceBefore + prize
-        );
+        assertEq(expectedWinner.balance, balanceBefore + prize);
 
         assertEq(address(raffle).balance, 0);
         assertEq(raffle.getPlayersCount(), 0);
