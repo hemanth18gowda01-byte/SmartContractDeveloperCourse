@@ -1,9 +1,7 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
 contract Raffle {
-
     address public immutable owner;
     uint256 public immutable entryFee;
 
@@ -48,19 +46,14 @@ contract Raffle {
 
         pickingWinner = true;
 
-        uint256 randomIndex =
-            uint256(
-                keccak256(
-                    abi.encode(block.prevrandao, address(this))
-                )
-            ) % players.length;
+        uint256 randomIndex = uint256(keccak256(abi.encode(block.prevrandao, address(this)))) % players.length;
 
         address winner = players[randomIndex];
         uint256 prize = address(this).balance;
 
         delete players;
 
-        (bool success, ) = payable(winner).call{value: prize}("");
+        (bool success,) = payable(winner).call{value: prize}("");
         require(success, "Payment failed");
 
         pickingWinner = false;
