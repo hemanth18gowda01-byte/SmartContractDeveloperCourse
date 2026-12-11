@@ -35,12 +35,11 @@ contract RaffleTest is Test {
 
     // Test 3: Successful entry
     function testEnterRaffle() public {
-        player1 = makeAddr("player1");
         vm.prank(player1);
-        vm.deal(player1, 1 ether);
         raffle.enter{value: entryFee}();
 
         assertEq(raffle.getPlayersCount(), 1);
+        assertEq(raffle.getPlayers(0), player1);
     }
 
     // Test 4: Incorrect entry fee
