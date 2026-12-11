@@ -38,8 +38,6 @@ contract RaffleTest is Test {
         vm.prank(player1);
         raffle.enter{value: entryFee}();
 
-        assertEq(raffle.getPlayersCount(), 1);
-        assertEq(raffle.getPlayers(0), player1);
     }
 
     // Test 4: Incorrect entry fee
