@@ -17,7 +17,7 @@ contract StudentInfo {
     int256 public Age;
     string public UniversityName;
     string public StudentId;
-    address immutable public  i_OWNER;
+    address public immutable i_OWNER;
 
     error NotOwner();
 
