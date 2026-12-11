@@ -17,12 +17,12 @@ contract StudentInfo {
     int256 public Age;
     string public UniversityName;
     string public StudentId;
-    address immutable i_OWNER;
+    address immutable public  i_OWNER;
 
     error NotOwner();
 
     constructor() {
-        i_OWNER = msg.sender;
+        i_OWNER = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266;
     }
 
     modifier onlyAdmin() {
@@ -41,6 +41,17 @@ contract StudentInfo {
     }
 
     mapping(string => StudentDetails) public studentPersonalDetails;
+
+    function storeStudentData(
+        string memory _studentName,
+        int256 _age,
+        string memory _universityName,
+        string memory _studentId
+    ) public onlyAdmin {
+        studentPersonalDetails[_studentId] = StudentDetails({
+            _studentName: _studentName, _studentAge: _age, _universityName: _universityName, _studentId: _studentId
+        });
+    }
 
     function updateStoragedData(
         string memory _studentName,
