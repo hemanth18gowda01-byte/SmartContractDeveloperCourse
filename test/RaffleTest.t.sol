@@ -37,6 +37,8 @@ contract RaffleTest is Test {
     function testEnterRaffle() public {
         vm.prank(player1);
         raffle.enter{value: entryFee}();
+        assertEq(raffle.getPlayersCount(), 1);
+        
 
     }
 
