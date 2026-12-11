@@ -3,7 +3,7 @@ src = "src"
 out = "out"
 libs = ["lib"]
 remappings = [
-    '@chainlink/contracts/=lib/chainlink-evm/contracts/',
+    '@chainlink/contracts/=lib/node_modules/@chainlink/contracts/',
     '@openzeppelin/contracts/=lib/node_modules/@openzeppelin/contracts/'
 ]
 
