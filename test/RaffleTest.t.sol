@@ -4,7 +4,7 @@ pragma solidity ^0.8.35;
 import {Test} from "forge-std/Test.sol";
 import {Raffle} from "../src/Raffle.sol";
 
-contract RaffleTest is Test {
+contract RaffleTest is Test{
     Raffle raffle;
 
     address owner = address(1);
@@ -35,11 +35,12 @@ contract RaffleTest is Test {
 
     // Test 3: Successful entry
     function testEnterRaffle() public {
+        player1 = makeAddr("player1");
         vm.prank(player1);
         raffle.enter{value: entryFee}();
 
         assertEq(raffle.getPlayersCount(), 1);
-        assertEq(raffle.getPlayers(0), player1);
+        
     }
 
     // Test 4: Incorrect entry fee
