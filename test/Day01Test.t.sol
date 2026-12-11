@@ -51,7 +51,7 @@ contract Day01Test is Test {
         }
     }
 
-    function testRevertStudentDetails() public{
+    function testRevertStudentDetails() public {
         vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
         studentInfo.storeStudentData("John Doe", 20, "Computer Science", "USN001");
         vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
