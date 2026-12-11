@@ -50,4 +50,15 @@ contract Day01Test is Test {
             assert(nonOwner != address(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266));
         }
     }
+
+    function testRevertStudentDetails() public{
+        vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        studentInfo.storeStudentData("John Doe", 20, "Computer Science", "USN001");
+        vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        studentInfo.updateStoragedData("John Die", 21, "Computational Mathematics", "USN001");
+        assertEq(studentInfo.revertStudentDetails("USN001")._studentName, "John Die");
+        assertEq(studentInfo.revertStudentDetails("USN001")._studentAge, 21);
+        assertEq(studentInfo.revertStudentDetails("USN001")._universityName, "Computational Mathematics");
+        assertEq(studentInfo.revertStudentDetails("USN001")._studentId, "USN001");
+    }
 }
