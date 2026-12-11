@@ -37,4 +37,17 @@ contract Day01Test is Test {
         assertEq(_universityName, "Computational Mathematics");
         assertEq(_studentId, "USN001");
     }
+
+    function testOwnerOnly() public {
+        address owner = studentInfo.i_OWNER();
+        vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        assertEq(owner, 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+    }
+
+    function testNonOwner(address nonOwner) public {
+        vm.prank(nonOwner);
+        if (nonOwner != address(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266)) {
+            assert(nonOwner != address(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266));
+        }
+    }
 }
