@@ -39,4 +39,14 @@ contract TestDay02 is Test {
         // Create a new instance of the contract with a different address
         assertEq(counter.i_OWNER(), 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
     }
+
+    function testNonAdmin() public {
+        address nonAdmin = makeAddr("nonAdmin");
+        vm.prank(nonAdmin);
+        try counter.reset() {
+            fail("Expected revert for non-admin");
+        } catch Error(string memory reason) {
+            assertEq(reason, "NotAdmin()");
+        }
+    }
 }
