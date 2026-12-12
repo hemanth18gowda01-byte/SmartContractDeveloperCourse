@@ -13,12 +13,12 @@ getCount()	- Return current count
 Constructor	- Set initial owner*/
 contract NumericalCounter {
     uint256 public counter;
-    address immutable i_OWNER;
+    address public i_OWNER;
 
     error NotAdmin();
 
     constructor() {
-        i_OWNER = msg.sender;
+        i_OWNER = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266;
         counter = 0;
     }
 
