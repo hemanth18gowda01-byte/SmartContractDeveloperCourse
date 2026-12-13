@@ -56,13 +56,13 @@ contract VotingSystem {
     function vote(address _candidateAddress) public {
         require(addressToCandidate[_candidateAddress].candidateId != "", NoCandidateFound());
         for (uint256 i = 0; i < voters.length; i++) {
-            if (msg.sender != voters[i]) {
-                voters.push(msg.sender);
-                addressToCandidate[_candidateAddress].numberOfVotes += 1;
-            } else {
+            if (msg.sender == voters[i]) {
                 revert AlreadyVoted();
             }
         }
+        voters.push(msg.sender);
+        addressToCandidate[_candidateAddress].numberOfVotes += 1;
+    
     }
 
     function getCandidate(address _address) public view returns (Candidate memory) {

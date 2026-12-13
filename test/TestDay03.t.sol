@@ -41,10 +41,10 @@ contract TestDay03 is Test {
     function testVote() public {
         vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
         votingSystem.addCandidate("1", "Candidate 1", 0);
-        vm.prank(msg.sender);
+        vm.prank(msg.sender);       
         votingSystem.vote(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
-        (bytes32 candidateId, string memory candidateName, int256 numberOfVotes) =
-            votingSystem.addressToCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
-        assertEq(numberOfVotes, 1);
+        VotingSystem.Candidate memory updatedCandidate = votingSystem.getCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        assertEq(updatedCandidate.numberOfVotes, 1);
+        
     }
 }
