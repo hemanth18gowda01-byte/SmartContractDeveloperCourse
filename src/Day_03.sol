@@ -62,7 +62,6 @@ contract VotingSystem {
         }
         voters.push(msg.sender);
         addressToCandidate[_candidateAddress].numberOfVotes += 1;
-    
     }
 
     function getCandidate(address _address) public view returns (Candidate memory) {
