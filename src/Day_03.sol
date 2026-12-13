@@ -19,14 +19,14 @@ Each candidate should have:
 
 contract VotingSystem {
     uint256 public numberOfCandidates = 0;
-    address immutable i_OWNER;
+    address immutable public i_OWNER;
 
     error AlreadyVoted();
     error NotAdmin();
     error NoCandidateFound();
 
     constructor() {
-        i_OWNER = msg.sender;
+        i_OWNER = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266;
     }
 
     modifier onlyAdmin() {
