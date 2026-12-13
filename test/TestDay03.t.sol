@@ -70,4 +70,20 @@ contract TestDay03 is Test {
         vm.expectRevert(VotingSystem.AlreadyVoted.selector);
         votingSystem.vote(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
     }
+
+    function testFuzzNoCandidateFound(address voter) public {
+        vm.assume(voter != 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        vm.prank(voter);
+        vm.expectRevert(VotingSystem.NoCandidateFound.selector);
+        votingSystem.vote(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+    }
+
+    function testGetCandidate() public {
+        vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        votingSystem.addCandidate("1", "Candidate 1", 0);
+        VotingSystem.Candidate memory candidate = votingSystem.getCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        assertEq(candidate.candidateId, "1");
+        assertEq(candidate.candidateName, "Candidate 1");
+        assertEq(candidate.numberOfVotes, 0);
+    }
 }
