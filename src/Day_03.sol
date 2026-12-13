@@ -19,7 +19,7 @@ Each candidate should have:
 
 contract VotingSystem {
     uint256 public numberOfCandidates = 0;
-    address immutable public i_OWNER;
+    address public immutable i_OWNER;
 
     error AlreadyVoted();
     error NotAdmin();
@@ -47,7 +47,7 @@ contract VotingSystem {
     address[] public voters;
     address[] public candidateAddresses;
 
-    function addCandidate(bytes32 _candidateId, string memory _candidateName, int256 _numberOfVotes) public  onlyAdmin{
+    function addCandidate(bytes32 _candidateId, string memory _candidateName, int256 _numberOfVotes) public onlyAdmin {
         addressToCandidate[msg.sender] =
             Candidate({candidateId: _candidateId, candidateName: _candidateName, numberOfVotes: _numberOfVotes});
         numberOfCandidates += 1;

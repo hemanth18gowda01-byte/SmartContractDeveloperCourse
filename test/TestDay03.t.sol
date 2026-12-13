@@ -15,9 +15,9 @@ contract TestDay03 is Test {
         votingSystem = deployer.votingSystem();
     }
 
-    function testAdminmodifier() public{
+    function testAdminmodifier() public {
         vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
-        address contractOwner= votingSystem.i_OWNER();
+        address contractOwner = votingSystem.i_OWNER();
         assertEq(contractOwner, 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
     }
 
@@ -31,7 +31,8 @@ contract TestDay03 is Test {
     function testAddCandidate() public {
         vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
         votingSystem.addCandidate("1", "Candidate 1", 0);
-        (bytes32 candidateId, string memory candidateName, int256 numberOfVotes) = votingSystem.addressToCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        (bytes32 candidateId, string memory candidateName, int256 numberOfVotes) =
+            votingSystem.addressToCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
         assertEq(candidateId, "1");
         assertEq(candidateName, "Candidate 1");
         assertEq(numberOfVotes, 0);
@@ -42,7 +43,8 @@ contract TestDay03 is Test {
         votingSystem.addCandidate("1", "Candidate 1", 0);
         vm.prank(msg.sender);
         votingSystem.vote(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
-        (bytes32 candidateId,string memory candidateName,int256 numberOfVotes) = votingSystem.addressToCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        (bytes32 candidateId, string memory candidateName, int256 numberOfVotes) =
+            votingSystem.addressToCandidate(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
         assertEq(numberOfVotes, 1);
     }
 }
