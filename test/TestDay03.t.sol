@@ -22,11 +22,11 @@ contract TestDay03 is Test {
     }
 
     function testFuzzNotAdmin(address nonOwner) public {
+        vm.assume(nonOwner != 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
         vm.prank(nonOwner);
-        if (nonOwner != 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266) {
-            vm.expectRevert(VotingSystem.NotAdmin.selector);
-            assert(nonOwner!=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
-        }
+        vm.expectRevert(VotingSystem.NotAdmin.selector);
+        votingSystem.addCandidate("1", "Candidate 1", 0);
+        
         
     }
 }

@@ -47,7 +47,7 @@ contract VotingSystem {
     address[] public voters;
     address[] public candidateAddresses;
 
-    function addCandidate(bytes32 _candidateId, string memory _candidateName, int256 _numberOfVotes) public {
+    function addCandidate(bytes32 _candidateId, string memory _candidateName, int256 _numberOfVotes) public  onlyAdmin{
         addressToCandidate[msg.sender] =
             Candidate({candidateId: _candidateId, candidateName: _candidateName, numberOfVotes: _numberOfVotes});
         numberOfCandidates += 1;
