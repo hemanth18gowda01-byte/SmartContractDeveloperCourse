@@ -59,4 +59,15 @@ contract TestDay03 is Test {
         assertEq(candidateName, "Candidate 1");
         assertEq(numberOfVotes, 0);
     }
+
+    function testFuzzAlreadyVoted(address voter) public {
+        vm.assume(voter != 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        vm.prank(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        votingSystem.addCandidate("1", "Candidate 1", 0);
+        vm.prank(voter);
+        votingSystem.vote(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+        vm.prank(voter);
+        vm.expectRevert(VotingSystem.AlreadyVoted.selector);
+        votingSystem.vote(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+    }
 }
