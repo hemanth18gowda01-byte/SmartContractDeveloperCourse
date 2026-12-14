@@ -79,4 +79,28 @@ contract TestDay_04 is Test {
         vm.expectRevert(StudentRegistry.NotAdmin.selector);
         studentRegistry.registryStudent("Jane Doe", "S124", 22, StudentRegistry.StudentStatus.ACTIVE);
     }
+
+    function testFuzzOnlyAdminCanChange(address nonOwner) public {
+        vm.assume(nonOwner != studentRegistry.i_OWNER());
+        vm.prank(studentRegistry.i_OWNER());
+        studentRegistry.registryStudent("John Doe", "S123", 20, StudentRegistry.StudentStatus.ACTIVE);
+        vm.prank(nonOwner);
+        vm.expectRevert(StudentRegistry.NotAdmin.selector);
+        studentRegistry.updateStudent("John Smith", "S123", 21, StudentRegistry.StudentStatus.INACTIVE);
+    }
+
+    function testFuzzAlreadyRegistered(string memory name, string memory id, uint256 age) public {
+        vm.assume(age > 5 && age < 50); // Assuming valid age range
+        vm.prank(studentRegistry.i_OWNER());
+        studentRegistry.registryStudent(name, id, age, StudentRegistry.StudentStatus.ACTIVE);
+        vm.prank(studentRegistry.i_OWNER());
+        vm.expectRevert(StudentRegistry.AlreadyRegistered.selector);
+        studentRegistry.registryStudent(name, id, age, StudentRegistry.StudentStatus.ACTIVE);
+    }
+
+    function testFuzzNotRegistered(string memory id) public {
+        vm.prank(studentRegistry.i_OWNER());
+        vm.expectRevert(StudentRegistry.NotRegistered.selector);
+        studentRegistry.getStudent(id);
+    }
 }
