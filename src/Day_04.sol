@@ -25,7 +25,7 @@ contract StudentRegistry {
     error NotRegistered();
     error AlreadyRegistered();
 
-    address immutable public i_OWNER;
+    address public immutable i_OWNER;
     uint256 public numberOfStudents;
 
     constructor() {
@@ -40,7 +40,7 @@ contract StudentRegistry {
             revert NotAdmin();
         }
     }
-    enum StudentStatus{
+    enum StudentStatus {
         ACTIVE,
         INACTIVE,
         SUSPENDED
@@ -74,10 +74,12 @@ contract StudentRegistry {
         }
     }
 
-    function updateStudent(string memory _studentName, string memory _studentId, uint256 _studentAge, StudentStatus status)
-        public
-        onlyAdmin
-    {
+    function updateStudent(
+        string memory _studentName,
+        string memory _studentId,
+        uint256 _studentAge,
+        StudentStatus status
+    ) public onlyAdmin {
         studentIdDetails[_studentId] = StudentDetails({
             studentName: _studentName,
             studentId: _studentId,
@@ -112,7 +114,11 @@ contract StudentRegistry {
         }
     }
 
-    function getStudent(string memory _studentId) public view returns (string memory, string memory, uint256, StudentStatus, bool) {
+    function getStudent(string memory _studentId)
+        public
+        view
+        returns (string memory, string memory, uint256, StudentStatus, bool)
+    {
         if (studentIdDetails[_studentId].registered) {
             return (
                 studentIdDetails[_studentId].studentName,
