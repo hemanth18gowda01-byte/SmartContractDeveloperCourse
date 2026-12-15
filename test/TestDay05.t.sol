@@ -31,4 +31,13 @@ contract TestDay05 is Test {
         assertEq(taskDescription, "Updated Description");
         assertEq(isCompleted, false);
     }
+
+    function testCompleteTask() public {
+        taskManagement.createTask(1, "Description 1");
+        taskManagement.completeTask(1);
+        (uint256 taskId, string memory taskDescription, bool isCompleted) = taskManagement.getTask(1);
+        assertEq(taskId, 1);
+        assertEq(taskDescription, "Description 1");
+        assertEq(isCompleted, true);
+    }
 }
