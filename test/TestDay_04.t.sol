@@ -49,8 +49,13 @@ contract TestDay_04 is Test {
         vm.assume(age > 5 && age < 50); // Assuming valid age range
         vm.prank(studentRegistry.i_OWNER());
         studentRegistry.registryStudent(name, id, age, StudentRegistry.StudentStatus.ACTIVE);
-        (string memory registeredName, string memory registeredId, uint256 registeredAge, StudentRegistry.StudentStatus status, bool registered) =
-            studentRegistry.getStudent(id);
+        (
+            string memory registeredName,
+            string memory registeredId,
+            uint256 registeredAge,
+            StudentRegistry.StudentStatus status,
+            bool registered
+        ) = studentRegistry.getStudent(id);
         assertEq(registeredName, name);
         assertEq(registeredId, id);
         assertEq(registeredAge, age);
@@ -64,8 +69,13 @@ contract TestDay_04 is Test {
         studentRegistry.registryStudent("Initial Name", id, 20, StudentRegistry.StudentStatus.ACTIVE);
         vm.prank(studentRegistry.i_OWNER());
         studentRegistry.updateStudent(name, id, age, StudentRegistry.StudentStatus.INACTIVE);
-        (string memory updatedName, string memory updatedId, uint256 updatedAge, StudentRegistry.StudentStatus status, bool registered) =
-            studentRegistry.getStudent(id);
+        (
+            string memory updatedName,
+            string memory updatedId,
+            uint256 updatedAge,
+            StudentRegistry.StudentStatus status,
+            bool registered
+        ) = studentRegistry.getStudent(id);
         assertEq(updatedName, name);
         assertEq(updatedId, id);
         assertEq(updatedAge, age);

@@ -5,4 +5,4 @@ import {Script} from "forge-std/Script.sol";
 import {TaskManagement} from "../src/Day_05.sol";
 import {console} from "forge-std/console.sol";
 
-contract DeployDay05 is Script{}
+contract DeployDay05 is Script {}
