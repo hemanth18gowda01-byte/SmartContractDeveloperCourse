@@ -54,4 +54,14 @@ contract TestDay05 is Test {
         vm.expectRevert(TaskManagement.AlreadyTaskExist.selector);
         taskManagement.createTask(1, "Description 2");
     }
+
+    function testNotUpdateTask() public {
+        vm.expectRevert(TaskManagement.NoTaskFound.selector);
+        taskManagement.updateTask(1, "Updated Description");
+    }
+
+    function testNotCompleteTask() public {
+        vm.expectRevert(TaskManagement.NoTaskFound.selector);
+        taskManagement.completeTask(1);
+    }
 }
