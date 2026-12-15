@@ -4,5 +4,23 @@ pragma solidity ^0.8.35;
 import {Test} from "forge-std/Test.sol";
 import {TaskManagement} from "../src/Day_05.sol";
 import {console} from "forge-std/console.sol";
+import {DeployDay05} from "../script/DeployDay05.s.sol";
 
-contract TestDay05 is Test {}
+contract TestDay05 is Test {
+    TaskManagement public taskManagement;
+
+    function setUp() public {
+        DeployDay05 deployer = new DeployDay05();
+        deployer.run();
+        taskManagement = deployer.taskManagement();
+    }
+
+    function testAddTask() public {
+        taskManagement.createTask(1, "Description 1");
+        (uint256 taskId, string memory taskDescription, bool isCompleted) =
+            taskManagement.getTask(1);
+        assertEq(taskId, 1);
+        assertEq(taskDescription, "Description 1");
+        assertEq(isCompleted, false);
+    }
+}
