@@ -64,4 +64,17 @@ contract TestDay05 is Test {
         vm.expectRevert(TaskManagement.NoTaskFound.selector);
         taskManagement.completeTask(1);
     }
+
+    function testPreviewTask() public view {
+        (uint256 taskId, string memory taskDescription, bool isCompleted) =
+            taskManagement.previewTask(1, "Preview Description", true);
+        assertEq(taskId, 1);
+        assertEq(taskDescription, "Preview Description");
+        assertEq(isCompleted, true);
+    }
+
+    function testNotGetTask() public {
+        vm.expectRevert(TaskManagement.NoTaskFound.selector);
+        taskManagement.getTask(1);
+    }
 }
