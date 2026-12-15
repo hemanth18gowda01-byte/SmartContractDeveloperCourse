@@ -53,7 +53,8 @@ contract TaskManagement {
 
     function getTask(uint256 _taskId) public view returns (uint256, string memory, bool) {
         if (_taskId == taskIdToTask[_taskId].taskId) {
-            return (taskIdToTask[_taskId].taskId, taskIdToTask[_taskId].taskTitle, taskIdToTask[_taskId].completionStatus);
+            return
+                (taskIdToTask[_taskId].taskId, taskIdToTask[_taskId].taskTitle, taskIdToTask[_taskId].completionStatus);
         } else {
             revert NoTaskFound();
         }

@@ -17,10 +17,18 @@ contract TestDay05 is Test {
 
     function testAddTask() public {
         taskManagement.createTask(1, "Description 1");
-        (uint256 taskId, string memory taskDescription, bool isCompleted) =
-            taskManagement.getTask(1);
+        (uint256 taskId, string memory taskDescription, bool isCompleted) = taskManagement.getTask(1);
         assertEq(taskId, 1);
         assertEq(taskDescription, "Description 1");
+        assertEq(isCompleted, false);
+    }
+
+    function testUpdateTask() public {
+        taskManagement.createTask(1, "Description 1");
+        taskManagement.updateTask(1, "Updated Description");
+        (uint256 taskId, string memory taskDescription, bool isCompleted) = taskManagement.getTask(1);
+        assertEq(taskId, 1);
+        assertEq(taskDescription, "Updated Description");
         assertEq(isCompleted, false);
     }
 }
