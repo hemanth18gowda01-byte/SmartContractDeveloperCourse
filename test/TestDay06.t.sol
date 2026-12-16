@@ -96,4 +96,19 @@ contract TestDay06 is Test {
         uint256 numberOfProducts = product.getProductCount();
         assertEq(numberOfProducts, 2);
     }
+
+    function testGetProduct() public {
+        vm.prank(product.i_OWNER());
+        product.addProduct(1, "product", 100);
+        (uint256 productId, string memory productName, int256 productPrice, bool status) = product.getProduct(1);
+        assertEq(productId, 1);
+        assertEq(productName, "product");
+        assertEq(productPrice, 100);
+        assertEq(status, true);
+    }
+
+    function testNoProductFound() public {
+        vm.expectRevert(Product.NoProductFound.selector);
+        product.getProduct(1);
+    }
 }
