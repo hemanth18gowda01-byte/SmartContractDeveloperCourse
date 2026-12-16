@@ -5,7 +5,7 @@ import {Script} from "../lib/forge-std/src/Script.sol";
 import {Product} from "../src/Day_06.sol";
 import {console} from "../lib/forge-std/src/console.sol";
 
-contract DeployDay06 is Script{
+contract DeployDay06 is Script {
     Product public product;
 
     function run() external {

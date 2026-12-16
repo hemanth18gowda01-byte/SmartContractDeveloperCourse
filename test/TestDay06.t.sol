@@ -6,7 +6,7 @@ import {console} from "forge-std/console.sol";
 import {Product} from "../src/Day_06.sol";
 import {DeployDay06} from "../script/DeployDay06.s.sol";
 
-contract TestDay06{
+contract TestDay06 {
     Product public product;
 
     function setUp() public {
@@ -14,5 +14,4 @@ contract TestDay06{
         deployer.run();
         product = deployer.product();
     }
-    
 }
