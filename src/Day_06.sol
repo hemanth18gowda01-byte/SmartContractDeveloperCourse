@@ -127,7 +127,12 @@ contract Product {
         return numberOfProducts;
     }
 
-    function findProduct(uint256 _productId) public view returns (ProductInfo memory) {
-        return productIdToProduct[_productId];
+    function findProduct(uint256 _productId) public view returns (uint256, string memory, int256, bool) {
+        return (
+            productIdToProduct[_productId].productId,
+            productIdToProduct[_productId].productName,
+            productIdToProduct[_productId].productPrice,
+            productIdToProduct[_productId].avalabilityStatus
+        );
     }
 }

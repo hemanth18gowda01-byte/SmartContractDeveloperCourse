@@ -77,4 +77,23 @@ contract TestDay06 is Test {
         vm.expectRevert(Product.NoProductFound.selector);
         product.removeProduct(1);
     }
+
+    function testFindProduct() public {
+        vm.prank(product.i_OWNER());
+        product.addProduct(1, "product", 100);
+        (uint256 _productId, string memory _productName, int256 _price, bool _status) = product.findProduct(1);
+        assertEq(_productId, 1);
+        assertEq(_productName, "product");
+        assertEq(_price, 100);
+        assertEq(_status, true);
+    }
+
+    function testNumberOfPrducts() public {
+        vm.prank(product.i_OWNER());
+        product.addProduct(1, "product1", 100);
+        vm.prank(product.i_OWNER());
+        product.addProduct(2, "product2", 200);
+        uint256 numberOfProducts = product.getProductCount();
+        assertEq(numberOfProducts, 2);
+    }
 }
