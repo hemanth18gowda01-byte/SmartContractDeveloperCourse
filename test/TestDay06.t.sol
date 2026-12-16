@@ -64,4 +64,17 @@ contract TestDay06 is Test {
             product.updateProduct(1, "Product 1", 100, false);
         }
     }
+
+    function testRemoveProduct() public {
+        vm.prank(product.i_OWNER());
+        product.addProduct(1, "product", 100);
+        vm.prank(product.MANAGER());
+        product.removeProduct(1);
+    }
+
+    function testNoProductFoundInRemoveProduct() public {
+        vm.prank(product.MANAGER());
+        vm.expectRevert(Product.NoProductFound.selector);
+        product.removeProduct(1);
+    }
 }

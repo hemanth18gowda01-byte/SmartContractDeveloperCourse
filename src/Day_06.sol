@@ -90,7 +90,7 @@ contract Product {
         revert NoProductFound();
     }
 
-    function removeProduct(uint256 _productId) public Admin Manager {
+    function removeProduct(uint256 _productId) public Manager {
         for (uint256 i = 0; i < allProducts.length; i++) {
             if (allProducts[i].productId == _productId) {
                 delete productIdToProduct[_productId];
@@ -98,6 +98,7 @@ contract Product {
                 allProducts[i] = allProducts[allProducts.length - 1];
                 allProducts.pop();
                 numberOfProducts -= 1;
+                return;
             }
         }
 
