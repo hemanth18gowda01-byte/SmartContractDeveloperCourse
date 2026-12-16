@@ -25,7 +25,7 @@ contract Product {
     error NotOwner();
     error NotManager();
 
-    address immutable public i_OWNER;
+    address public immutable i_OWNER;
     address public MANAGER;
     uint256 public numberOfProducts = 0;
 
@@ -46,7 +46,7 @@ contract Product {
         if (msg.sender == MANAGER) {
             _;
         } else {
-            revert NotOwner();
+            revert NotManager();
         }
     }
 
@@ -60,7 +60,7 @@ contract Product {
     mapping(uint256 => ProductInfo) public productIdToProduct;
     ProductInfo[] public allProducts;
 
-    function addProduct(uint256 _productId, string calldata _productName, int256 _productPrice) public Admin Manager {
+    function addProduct(uint256 _productId, string calldata _productName, int256 _productPrice) public Admin {
         productIdToProduct[_productId] = ProductInfo({
             productId: _productId, productName: _productName, productPrice: _productPrice, avalabilityStatus: true
         });
@@ -70,7 +70,6 @@ contract Product {
 
     function updateProduct(uint256 _productId, string calldata _productName, int256 _productPrice, bool _status)
         public
-        Admin
         Manager
     {
         for (uint256 i = 0; i < allProducts.length; i++) {
@@ -84,6 +83,7 @@ contract Product {
 
                 productIdToProduct[_productId] = updated;
                 allProducts[i] = updated;
+                return;
             }
         }
 
@@ -104,10 +104,15 @@ contract Product {
         revert NoProductFound();
     }
 
-    function getProduct(uint256 _productId) public view returns (uint256 , string memory , int256 , bool) {
+    function getProduct(uint256 _productId) public view returns (uint256, string memory, int256, bool) {
         for (uint256 i = 0; i < allProducts.length; i++) {
             if (allProducts[i].productId == _productId) {
-                return (allProducts[i].productId,allProducts[i].productName,allProducts[i].productPrice,allProducts[i].avalabilityStatus);
+                return (
+                    allProducts[i].productId,
+                    allProducts[i].productName,
+                    allProducts[i].productPrice,
+                    allProducts[i].avalabilityStatus
+                );
             }
         }
         revert NoProductFound();
