@@ -49,4 +49,19 @@ contract TestDay06 is Test {
         assertEq(productPrice, 500);
         assertEq(avalabilityStatus, false);
     }
+
+    function testNonAddedProductTryToUpdate() public {
+        address manager = product.MANAGER();
+        vm.prank(manager);
+        vm.expectRevert(Product.NoProductFound.selector);
+        product.updateProduct(1, "product 1", 100, true);
+    }
+
+    function testFuzzNotManager(address nonManager) public {
+        address manager = product.MANAGER();
+        if (nonManager != manager) {
+            vm.expectRevert(Product.NotManager.selector);
+            product.updateProduct(1, "Product 1", 100, false);
+        }
+    }
 }
