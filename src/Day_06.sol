@@ -25,8 +25,8 @@ contract Product {
     error NotOwner();
     error NotManager();
 
-    address private immutable i_OWNER;
-    address private MANAGER;
+    address immutable public i_OWNER;
+    address public MANAGER;
     uint256 public numberOfProducts = 0;
 
     constructor(address _manager) {
@@ -104,10 +104,10 @@ contract Product {
         revert NoProductFound();
     }
 
-    function getProduct(uint256 _productId) public view returns (ProductInfo memory) {
+    function getProduct(uint256 _productId) public view returns (uint256 , string memory , int256 , bool) {
         for (uint256 i = 0; i < allProducts.length; i++) {
             if (allProducts[i].productId == _productId) {
-                return allProducts[i];
+                return (allProducts[i].productId,allProducts[i].productName,allProducts[i].productPrice,allProducts[i].avalabilityStatus);
             }
         }
         revert NoProductFound();
