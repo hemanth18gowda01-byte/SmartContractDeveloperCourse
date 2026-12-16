@@ -19,7 +19,7 @@ getAllProducts()	Return all products
 getProductCount()	Return total products
 findProduct()	Find a product by ID*/
 
-contract Product {
+contract Product{
     error NoProductFound();
     error ProductExists();
     error NotOwner();
