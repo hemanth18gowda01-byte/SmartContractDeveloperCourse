@@ -27,22 +27,24 @@ contract UsernameRegistry {
     mapping(address => Registry) public addressToRegistry;
 
     function registerUsername(string memory _userName) public {
-        addressToRegistry[msg.sender] = Registry({userName: _userName, addressOfUser: msg.sender,status:true});
+        addressToRegistry[msg.sender] = Registry({userName: _userName, addressOfUser: msg.sender, status: true});
     }
 
     function getMyUsername() public view returns (Registry memory) {
         return addressToRegistry[msg.sender];
     }
-    function isUsernameAvailable(address userAddress) public view returns(bool){
-        if (addressToRegistry[userAddress].status){
+
+    function isUsernameAvailable(address userAddress) public view returns (bool) {
+        if (addressToRegistry[userAddress].status) {
             return true;
         }
         return false;
     }
-    function validateUsername(address userAddress) public view returns(bool){
+
+    function validateUsername(address userAddress) public view returns (bool) {
         string memory userName = addressToRegistry[userAddress].userName;
         uint256 userByteSize = bytes(userName).length;
-        if (userByteSize>=3||userByteSize<=16){
+        if (userByteSize >= 3 || userByteSize <= 16) {
             return true;
         }
         return false;
