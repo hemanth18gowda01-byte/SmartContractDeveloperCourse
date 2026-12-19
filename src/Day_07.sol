@@ -21,19 +21,32 @@ contract UsernameRegistry {
     struct Registry {
         string userName;
         address addressOfUser;
+        bool status;
     }
 
     mapping(address => Registry) public addressToRegistry;
 
     function registerUsername(string memory _userName) public {
-        addressToRegistry[msg.sender] = Registry({userName: _userName, addressOfUser: msg.sender});
+        addressToRegistry[msg.sender] = Registry({userName: _userName, addressOfUser: msg.sender,status:true});
     }
 
     function getMyUsername() public view returns (Registry memory) {
         return addressToRegistry[msg.sender];
     }
-    function isUsernameAvailable() public {}
-    function validateUsername() public {}
+    function isUsernameAvailable(address userAddress) public view returns(bool){
+        if (addressToRegistry[userAddress].status){
+            return true;
+        }
+        return false;
+    }
+    function validateUsername(address userAddress) public view returns(bool){
+        string memory userName = addressToRegistry[userAddress].userName;
+        uint256 userByteSize = bytes(userName).length;
+        if (userByteSize>=3||userByteSize<=16){
+            return true;
+        }
+        return false;
+    }
 }
 
 /*Constraints
