@@ -9,18 +9,27 @@ import {DeployDay07} from "../script/DeployDay07.s.sol";
 contract TestDay07 is Test {
     UsernameRegistry usernameRegistry;
 
-    function setUp() public{
+    function setUp() public {
         DeployDay07 deployer = new DeployDay07();
         deployer.run();
         usernameRegistry = deployer.userNameRegistry();
     }
 
-    function testUsernameRegistry() public{
+    function testUsernameRegistry() public {
         vm.prank(msg.sender);
-        usernameRegistry.registerUsername("vaishnavi",msg.sender);
-        (string memory username,address addressOfUser,bool status)=usernameRegistry.getMyUsername(msg.sender);
-        assertEq(username,"vaishnavi");
-        assertEq(addressOfUser,msg.sender);
-        assertEq(status,true);
+        usernameRegistry.registerUsername("vaishnavi", msg.sender);
+        (string memory username, address addressOfUser, bool status) = usernameRegistry.getMyUsername(msg.sender);
+        assertEq(username, "vaishnavi");
+        assertEq(addressOfUser, msg.sender);
+        assertEq(status, true);
+    }
+
+    function testGetUser(address user) public {
+        vm.prank(user);
+        usernameRegistry.registerUsername("vaishnavi", user);
+        (string memory username, address addressOfUser, bool status) = usernameRegistry.getMyUsername(user);
+        assertEq(username, "vaishnavi");
+        assertEq(addressOfUser, user);
+        assertEq(status, true);
     }
 }

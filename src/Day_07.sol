@@ -26,12 +26,20 @@ contract UsernameRegistry {
 
     mapping(address => Registry) public addressToRegistry;
 
-    function registerUsername(string memory _userName,address userAddress) public {
+    function registerUsername(string memory _userName, address userAddress) public {
         addressToRegistry[msg.sender] = Registry({userName: _userName, addressOfUser: userAddress, status: true});
     }
 
-    function getMyUsername(address userAddress) public view returns (string memory userName,address addressOfUser,bool status) {
-        return (addressToRegistry[userAddress].userName,addressToRegistry[userAddress].addressOfUser,addressToRegistry[userAddress].status);
+    function getMyUsername(address userAddress)
+        public
+        view
+        returns (string memory userName, address addressOfUser, bool status)
+    {
+        return (
+            addressToRegistry[userAddress].userName,
+            addressToRegistry[userAddress].addressOfUser,
+            addressToRegistry[userAddress].status
+        );
     }
 
     function isUsernameAvailable(address userAddress) public view returns (bool) {
