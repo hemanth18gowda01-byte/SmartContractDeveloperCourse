@@ -57,6 +57,10 @@ contract UsernameRegistry {
         }
         return false;
     }
+
+    function cancelUername(address userAddress) public {
+        addressToRegistry[userAddress].status = false;
+    }
 }
 
 /*Constraints

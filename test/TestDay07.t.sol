@@ -39,4 +39,12 @@ contract TestDay07 is Test {
         (,, bool status) = usernameRegistry.getMyUsername(addressOfUser);
         assertEq(status, true);
     }
+
+    function testCancelUsername(address addressOfUser) public {
+        vm.prank(addressOfUser);
+        usernameRegistry.registerUsername("vaishnavi", addressOfUser);
+        usernameRegistry.cancelUername(addressOfUser);
+        (,, bool status) = usernameRegistry.getMyUsername(addressOfUser);
+        assertEq(status, false);
+    }
 }
