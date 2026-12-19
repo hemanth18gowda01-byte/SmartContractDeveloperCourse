@@ -32,4 +32,11 @@ contract TestDay07 is Test {
         assertEq(addressOfUser, user);
         assertEq(status, true);
     }
+
+    function testisUsernameAvailable(address addressOfUser) public {
+        vm.prank(addressOfUser);
+        usernameRegistry.registerUsername("vaishnavi", addressOfUser);
+        (,, bool status) = usernameRegistry.getMyUsername(addressOfUser);
+        assertEq(status, true);
+    }
 }
