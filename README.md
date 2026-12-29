@@ -2327,5 +2327,52 @@ external data source is a potential trust assumption.
   Bridge / validator set   Verifies cross-chain messages
   Searcher / MEV actor     Competes for transaction ordering
 
+## 2.4 Write attack scenarios
+
+Use a consistent structure:
+
+1.  **Asset:** What can be lost or corrupted?
+2.  **Precondition:** What must be true before the attack?
+3.  **Entry point:** Which function or external interaction is involved?
+4.  **Attacker action:** What sequence does the attacker execute?
+5.  **Broken invariant:** Which rule becomes false?
+6.  **Impact:** What can the attacker gain or prevent?
+7.  **Mitigation:** What control prevents or limits it?
+8.  **Test:** What test demonstrates the mitigation?
+
+Example: withdrawal reentrancy
+
+-   Asset: Contract-held ETH.
+-   Precondition: A user has a recorded balance.
+-   Entry point: `withdraw`.
+-   Attacker action: Calls `withdraw`; its receiver callback calls
+    `withdraw` again before the balance is updated.
+-   Broken invariant: Total withdrawals exceed the user's credit.
+-   Impact: Unauthorized drain.
+-   Mitigation: Checks-Effects-Interactions, reentrancy guard, and
+    correct accounting.
+-   Test: Use a malicious receiver contract that attempts recursive
+    withdrawal.
+
+## 2.5 Risk prioritization
+
+Prioritize by realistic impact and exploitability, not by how
+complicated the code looks.
+
+High-priority review areas usually include:
+
+-   Unauthorized asset transfers.
+-   Incorrect balance or share accounting.
+-   Reentrancy around state-changing external calls.
+-   Broken signature verification.
+-   Upgrade and initialization vulnerabilities.
+-   Oracle manipulation.
+-   Liquidation and pricing errors.
+-   Bridge message verification and replay.
+-   Incorrect access control.
+-   Denial of service affecting withdrawals or critical operations.
+
+------------------------------------------------------------------------
+
 
 
