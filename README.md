@@ -2276,6 +2276,56 @@ entire classes of invalid state transitions.
 
 ------------------------------------------------------------------------
 
+# 2. Threat modeling
+
+Threat modeling identifies what must be protected, who may attack it,
+how an attack could work, and which controls reduce the risk.
+
+## 2.1 Identify assets
+
+Examples:
+
+-   Native currency and ERC-20 balances.
+-   NFTs and other tokenized assets.
+-   User deposits and withdrawal claims.
+-   Ownership and administrative privileges.
+-   Governance voting power.
+-   Oracle values and accounting records.
+-   Upgrade permissions and implementation addresses.
+-   User identity, authorization, or private metadata.
+-   Protocol solvency and the ability to exit.
+
+## 2.2 Identify trust boundaries
+
+Mark every point where control or data crosses a boundary:
+
+-   User to contract.
+-   Contract to token.
+-   Contract to arbitrary recipient.
+-   Contract to oracle.
+-   Contract to bridge or messaging system.
+-   Proxy to implementation.
+-   Protocol to administrator or multisig.
+-   On-chain contract to off-chain service.
+-   One protocol module to another.
+
+Every external call is a potential control-transfer point. Every
+external data source is a potential trust assumption.
+
+## 2.3 Identify actors
+
+  Actor                    Possible capabilities
+  ------------------------ ----------------------------------------------
+  Ordinary user            Calls public functions and supplies inputs
+  Malicious user           Crafts adversarial sequences and values
+  Contract attacker        Uses callbacks and reentrancy
+  Token issuer             Can change token behavior or pause/blacklist
+  Oracle operator          Supplies or influences reported prices
+  Administrator            Changes parameters or permissions
+  Governance participant   Votes or proposes changes
+  Relayer / keeper         Submits transactions on behalf of users
+  Bridge / validator set   Verifies cross-chain messages
+  Searcher / MEV actor     Competes for transaction ordering
 
 
 
