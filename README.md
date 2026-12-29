@@ -2209,6 +2209,73 @@ Assume an attacker can:
 Do not assume the attacker is limited by the user interface. The
 contract is the security boundary.
 
+## 1.4 The EVM execution model
+
+A transaction executes against EVM state. If execution reverts, state
+changes made by that transaction are rolled back, although gas is still
+consumed. External calls execute other code and may transfer control to
+code chosen by the callee.
+
+Important concepts:
+
+-   **Storage:** Persistent contract state.
+-   **Memory:** Temporary, transaction-execution memory.
+-   **Calldata:** Read-only function input data.
+-   **Call stack:** Nested execution context.
+-   **`msg.sender`:** Immediate caller of the current call.
+-   **`tx.origin`:** Original externally owned account that initiated
+    the transaction.
+-   **`msg.value`:** Native currency sent with the call.
+-   **`delegatecall`:** Executes another contract's code using the
+    caller's storage and address context.
+-   **Revert:** Aborts the current call frame and propagates failure
+    unless handled.
+-   **Logs/events:** Observable receipts; not readable by contracts as
+    ordinary storage.
+
+### `call`, `delegatecall`, and `staticcall`
+
+  -----------------------------------------------------------------------
+  Operation         Code executed     Storage context   Typical use
+  ----------------- ----------------- ----------------- -----------------
+  `call`            Target contract   Target contract   External
+                                                        interaction
+
+  `delegatecall`    Target's code     Calling contract  Libraries and
+                                                        proxies
+
+  `staticcall`      Target contract   Target contract,  Read-only
+                                      read-only         external query
+  -----------------------------------------------------------------------
+
+`delegatecall` is especially sensitive. A storage-layout mismatch or
+untrusted implementation can corrupt the caller's state or take control
+of its assets.
+
+## 1.5 The core invariant principle
+
+An invariant is a property that must remain true after every valid state
+transition.
+
+Examples:
+
+``` solidity
+// Total user liabilities must never exceed assets held.
+totalLiabilities <= address(this).balance;
+
+// A user cannot withdraw more than their recorded credit.
+withdrawalAmount <= credit[msg.sender];
+
+// A completed payment cannot be completed again.
+payment[paymentId].status != Status.Completed;
+```
+
+The exact invariant depends on the protocol. Write invariants before
+writing tests. A test suite that checks only expected examples can miss
+entire classes of invalid state transitions.
+
+------------------------------------------------------------------------
+
 
 
 
