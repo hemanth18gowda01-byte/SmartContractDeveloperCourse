@@ -2088,6 +2088,45 @@ forge test --gas-report
 | getPlayers() | Return participants |
 | getPlayersCount() | Return participant count |
 
+# Smart Contract Security: A Practical Handbook
+
+> **Audience:** Solidity developers, Foundry users, smart-contract
+> auditors, and Web3 security researchers.\
+> **Scope:** EVM-compatible smart contracts, with Solidity as the
+> primary language.\
+> **Last reviewed:** December 2026\
+> **Purpose:** A practical reference for designing, implementing,
+> testing, reviewing, and auditing secure smart contracts.
+
+------------------------------------------------------------------------
+
+## Table of contents
+
+1.  [Security foundations](#1-security-foundations)
+2.  [Threat modeling](#2-threat-modeling)
+3.  [Secure Solidity development](#3-secure-solidity-development)
+4.  [Common vulnerability classes](#4-common-vulnerability-classes)
+5.  [DeFi-specific attack surfaces](#5-defi-specific-attack-surfaces)
+6.  [Access control and governance](#6-access-control-and-governance)
+7.  [Oracle security](#7-oracle-security)
+8.  [Token and signature security](#8-token-and-signature-security)
+9.  [Testing strategy](#9-testing-strategy)
+10. [Foundry security testing](#10-foundry-security-testing)
+11. [Static analysis and automated
+    tools](#11-static-analysis-and-automated-tools)
+12. [Manual audit methodology](#12-manual-audit-methodology)
+13. [Deployment and operational
+    security](#13-deployment-and-operational-security)
+14. [Incident response](#14-incident-response)
+15. [Audit reporting and severity](#15-audit-reporting-and-severity)
+16. [Security checklists](#16-security-checklists)
+17. [Learning path and practice
+    exercises](#17-learning-path-and-practice-exercises)
+18. [Glossary](#18-glossary)
+19. [References](#19-references)
+
+------------------------------------------------------------------------
+
 
 
 
