@@ -2127,6 +2127,88 @@ forge test --gas-report
 
 ------------------------------------------------------------------------
 
+# 1. Security foundations
+
+## 1.1 What is smart contract security?
+
+Smart contract security is the discipline of ensuring that blockchain
+programs behave only as intended, even when users, counterparties,
+external contracts, validators, or market conditions behave
+adversarially.
+
+A deployed contract is difficult or impossible to modify unless
+upgradeability or another control mechanism was deliberately built in. A
+bug can therefore cause irreversible loss, unauthorized state changes,
+locked funds, incorrect accounting, or protocol failure.
+
+Security is not simply the absence of compiler errors. A contract can
+compile, pass ordinary unit tests, and still contain a critical economic
+or authorization flaw.
+
+## 1.2 Security goals
+
+A useful security review evaluates at least these properties:
+
+  -----------------------------------------------------------------------
+  Property                Meaning                 Example question
+  ----------------------- ----------------------- -----------------------
+  Authorization           Only permitted actors   Can an arbitrary user
+                          can perform privileged  change the owner?
+                          actions                 
+
+  Integrity               State changes preserve  Can a user withdraw
+                          protocol rules          more than their
+                                                  balance?
+
+  Confidentiality         Private information is  Is sensitive data
+                          not exposed             incorrectly placed
+                                                  on-chain?
+
+  Availability            Intended functions      Can an attacker
+                          remain usable           permanently block
+                                                  withdrawals?
+
+  Accounting correctness  Assets and liabilities  Do recorded liabilities
+                          remain consistent       exceed assets?
+
+  Atomicity               A transaction either    Can partial execution
+                          completes or reverts as leave invalid state?
+                          intended                
+
+  Liveness                The system can make     Can one account block a
+                          progress                global operation?
+
+  Economic safety         Incentives and market   Can an attacker
+                          assumptions resist      profitably manipulate a
+                          manipulation            price?
+  -----------------------------------------------------------------------
+
+On a public blockchain, confidentiality is limited: transaction inputs,
+storage, logs, and execution traces may be observable. Do not treat an
+ordinary Solidity variable as secret.
+
+## 1.3 The adversarial mindset
+
+Assume an attacker can:
+
+-   Call every public and external function in any order.
+-   Create many addresses and contracts.
+-   Submit transactions with carefully chosen values and calldata.
+-   Call a function repeatedly or in the same block.
+-   Become a token, NFT, callback, or receiver contract.
+-   Re-enter a contract during an external call.
+-   Front-run, back-run, or sandwich transactions where transaction
+    ordering permits.
+-   Exploit low-liquidity markets and manipulate weak oracles.
+-   Use flash loans to temporarily obtain large amounts of capital.
+-   Exploit assumptions about timestamps, block ordering, gas, or
+    external dependencies.
+-   Observe public state and pending transactions.
+-   Trigger edge cases that normal users never try.
+
+Do not assume the attacker is limited by the user interface. The
+contract is the security boundary.
+
 
 
 
