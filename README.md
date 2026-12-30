@@ -2548,6 +2548,33 @@ Safer design options:
 -   Maintain a cursor for resumable processing.
 -   Avoid requiring a global loop for withdrawals or emergency exits.
 
+## 3.9 Storage and data layout
+
+Understand storage slots, packing, inheritance layout, and mapping
+derivation.
+
+Security considerations:
+
+-   Do not assume changing variable order is harmless.
+-   Do not reorder or change types of proxy storage variables without a
+    validated migration.
+-   Reserve storage gaps only according to the chosen upgrade pattern.
+-   Use namespaced storage where supported by the architecture.
+-   Review assembly that reads or writes storage slots.
+-   Treat user-controlled storage indices and slot calculations as
+    security-sensitive.
+
+## 3.10 Events and state
+
+Events support off-chain indexing; they are not a replacement for
+contract state. Emit events after successful state changes and include
+enough indexed identifiers for monitoring.
+
+Do not assume an event proves that an off-chain process completed. An
+event only proves that the emitting execution reached that log operation
+in a successful transaction.
+
+------------------------------------------------------------------------
 
 
 
