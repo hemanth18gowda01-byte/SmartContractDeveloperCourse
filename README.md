@@ -2511,6 +2511,43 @@ if (!success) {
 Do not call arbitrary targets with arbitrary calldata unless that
 behavior is intentional and constrained.
 
+## 3.7 Handle ETH transfers carefully
+
+`transfer` and `send` impose a fixed gas stipend and can fail for
+legitimate contract recipients. A common pattern is `call`, combined
+with CEI and appropriate reentrancy protection.
+
+``` solidity
+(bool success,) = recipient.call{value: amount}("");
+require(success, "ETH_TRANSFER_FAILED");
+```
+
+A successful low-level call does not prove the recipient behaved
+honestly. It only indicates that the call did not revert.
+
+## 3.8 Avoid unbounded loops
+
+A loop over a growing array can eventually exceed the block gas limit
+and make a function unusable.
+
+Risky:
+
+``` solidity
+function distribute() external {
+    for (uint256 i; i < users.length; ++i) {
+        // transfer to every user
+    }
+}
+```
+
+Safer design options:
+
+-   Let each user claim individually.
+-   Process a bounded batch.
+-   Use Merkle proofs for large distributions.
+-   Maintain a cursor for resumable processing.
+-   Avoid requiring a global loop for withdrawals or emergency exits.
+
 
 
 
