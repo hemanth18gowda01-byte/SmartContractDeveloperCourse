@@ -2575,6 +2575,51 @@ event only proves that the emitting execution reached that log operation
 in a successful transaction.
 
 ------------------------------------------------------------------------
+# 4. Common vulnerability classes
+
+## 4.1 Reentrancy
+
+**Definition:** An external call transfers control to another contract,
+which calls back into the original contract before the original
+operation has completed.
+
+### Vulnerable example
+
+``` solidity
+mapping(address => uint256) public balances;
+
+function withdraw() external {
+    uint256 amount = balances[msg.sender];
+    require(amount > 0, "NO_BALANCE");
+
+    (bool ok,) = msg.sender.call{value: amount}("");
+    require(ok, "SEND_FAILED");
+
+    balances[msg.sender] = 0;
+}
+```
+
+A malicious receiver can call `withdraw` again during its receive
+callback while the balance is still nonzero.
+
+### Defenses
+
+-   Follow Checks-Effects-Interactions.
+-   Use a reentrancy guard where appropriate.
+-   Minimize external calls.
+-   Review cross-function reentrancy, not only recursion into the same
+    function.
+-   Avoid exposing inconsistent intermediate state to external
+    contracts.
+-   Consider read-only reentrancy where another protocol reads
+    manipulated intermediate values.
+
+### Foundry test idea
+
+Create an attacker contract whose `receive()` function calls
+`withdraw()` again. Assert that the total amount received never exceeds
+the attacker's entitlement and that the contract's accounting remains
+valid.
 
 
 
