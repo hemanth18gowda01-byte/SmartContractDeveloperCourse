@@ -2621,5 +2621,45 @@ Create an attacker contract whose `receive()` function calls
 the attacker's entitlement and that the contract's accounting remains
 valid.
 
+## 4.2 Access-control failure
+
+Examples:
+
+-   Missing `onlyOwner` or role modifier.
+-   Incorrect role-admin configuration.
+-   Public initialization function.
+-   Unprotected upgrade function.
+-   Privileged function callable through an unintended path.
+-   Ownership transfer to zero address.
+-   Incorrect assumption that an address is trusted.
+
+Defense: define roles and authority boundaries explicitly; test both
+authorized and unauthorized callers.
+
+## 4.3 Integer and precision errors
+
+Solidity 0.8 checks overflow, but it does not prevent:
+
+-   Incorrect rounding.
+-   Truncation during division.
+-   Decimal mismatches.
+-   Loss of precision from operation order.
+-   Incorrect signed/unsigned conversion.
+-   Overflow inside `unchecked`.
+-   Incorrect scaling in financial formulas.
+
+For fixed-point calculations, document units and scaling factors. Test
+minimum, maximum, and boundary values.
+
+Example:
+
+``` solidity
+uint256 fee = amount * feeBps / 10_000;
+```
+
+This calculation floors the result. If the protocol needs different
+rounding behavior, implement it deliberately. Also ensure
+`amount * feeBps` cannot overflow under the accepted bounds.
+
 
 
