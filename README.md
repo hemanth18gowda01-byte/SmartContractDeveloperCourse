@@ -2484,6 +2484,33 @@ reduces reentrancy risk but does not automatically protect complex
 cross-function or read-only reentrancy scenarios. Analyze the full call
 graph.
 
+## 3.5 Avoid `tx.origin` for authorization
+
+Do not use `tx.origin` to establish ownership or permission. A malicious
+intermediary contract can trick a user into initiating a transaction
+that reaches the vulnerable contract.
+
+Use `msg.sender`, explicit signatures, or a carefully designed
+account-abstraction authorization flow.
+
+## 3.6 Avoid unsafe low-level calls
+
+Low-level calls return a success flag and return data. Check the success
+flag and handle return data deliberately.
+
+``` solidity
+(bool success, bytes memory returndata) = target.call(data);
+if (!success) {
+    // Bubble up the revert reason where appropriate.
+    assembly {
+        revert(add(returndata, 32), mload(returndata))
+    }
+}
+```
+
+Do not call arbitrary targets with arbitrary calldata unless that
+behavior is intentional and constrained.
+
 
 
 
