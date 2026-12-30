@@ -2419,5 +2419,71 @@ function decrement(uint256 value) internal pure returns (uint256) {
 Do not use `unchecked` merely to save gas. First establish a
 mathematical bound and test it.
 
+## 3.3 Validate inputs
+
+Validate:
+
+-   Zero addresses.
+-   Zero amounts where they are invalid.
+-   Values above protocol limits.
+-   Invalid enum values or state transitions.
+-   Array lengths and matching array relationships.
+-   Deadlines and expiry.
+-   Slippage limits.
+-   Decimal assumptions.
+-   Duplicate IDs.
+-   Unsupported tokens or chains.
+
+Prefer custom errors for gas-efficient, readable failures:
+
+``` solidity
+error ZeroAddress();
+error InvalidAmount(uint256 amount);
+
+function setRecipient(address recipient) external {
+    if (recipient == address(0)) revert ZeroAddress();
+    // ...
+}
+```
+
+Input validation is not a substitute for correct authorization or
+accounting.
+
+## 3.4 Checks-Effects-Interactions (CEI)
+
+Perform validation first, update internal state second, and make
+external calls last.
+
+Unsafe pattern:
+
+``` solidity
+function withdraw(uint256 amount) external {
+    require(credit[msg.sender] >= amount, "INSUFFICIENT");
+    (bool ok,) = msg.sender.call{value: amount}("");
+    require(ok, "TRANSFER_FAILED");
+    credit[msg.sender] -= amount;
+}
+```
+
+Safer ordering:
+
+``` solidity
+function withdraw(uint256 amount) external {
+    uint256 userCredit = credit[msg.sender];
+    require(amount > 0 && userCredit >= amount, "INVALID_AMOUNT");
+
+    credit[msg.sender] = userCredit - amount;
+
+    (bool ok,) = msg.sender.call{value: amount}("");
+    require(ok, "TRANSFER_FAILED");
+}
+```
+
+If the external call fails, the revert rolls back the state update. CEI
+reduces reentrancy risk but does not automatically protect complex
+cross-function or read-only reentrancy scenarios. Analyze the full call
+graph.
+
+
 
 
