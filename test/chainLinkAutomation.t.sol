@@ -5,6 +5,4 @@ import {Test} from "forge-std/Test.sol";
 import {Automation} from "../src/chainLinkAutomation.sol";
 import {DeployAutomation} from "../script/chainLinkAutomation.s.sol";
 
-contract AutomationTest{
-
-}
+contract AutomationTest {}

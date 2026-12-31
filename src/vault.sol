@@ -15,9 +15,9 @@ contract Vault {
 
     mapping(address => uint256) private balances;
 
-    function deposit() external payable {
+    function deposit(uint256 amount) external payable {
         require(msg.value > 0, DepositAmountIsZeroOrBelowZero());
-        balances[msg.sender] += msg.value;
+        balances[msg.sender] += amount;
     }
 
     function withdraw(uint256 amount) public {
