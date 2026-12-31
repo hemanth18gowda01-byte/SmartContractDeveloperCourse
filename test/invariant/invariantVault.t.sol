@@ -15,12 +15,13 @@ contract InvariantVault is Test {
         handlerVault = new HandlerVault(vault);
         targetContract(address(handlerVault));
 
-        bytes4[] memory selectors = new bytes4[](1);
+        bytes4[] memory selectors = new bytes4[](2);
         selectors[0] = HandlerVault.deposit.selector;
+        selectors[1] = HandlerVault.withdraw.selector;
         targetSelector(FuzzSelector({addr: address(handlerVault), selectors: selectors}));
     }
 
-    function invariant_test_for_deposit() public view {
+    function invariant_test_totalDepositsMatchVaultBalance() public view {
         assertEq(uint256(address(vault).balance), vault.getBalance());
     }
 }

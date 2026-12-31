@@ -35,7 +35,7 @@ contract VaultFuzzTest is Test {
         vm.prank(address(this));
         vm.deal(address(this), amount);
         vault.deposit(1 ether);
-        assertEq(vault.getBalance(address(this)), amount);
+        assertEq(vault.getBalance(), amount);
         console.log("amount : ", amount);
     }
 }
