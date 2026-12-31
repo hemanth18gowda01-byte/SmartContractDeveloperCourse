@@ -28,7 +28,7 @@ contract VaultTest is Test {
     }
 
     function testDeposit() public {
-        vault.deposit{value: 1 ether}();
+        vault.deposit(1 ether);
         assertEq(vault.getBalance(address(this)), 1 ether);
         console.log("Deposit successful, balance:", vault.getBalance(address(this)));
     }
@@ -38,7 +38,7 @@ contract VaultTest is Test {
 
         vm.deal(user, 1 ether);
         vm.prank(user);
-        vault.deposit{value: 1 ether}();
+        vault.deposit(1 ether);
 
         assertEq(vault.getBalance(user), 1 ether);
     }
@@ -49,14 +49,14 @@ contract VaultTest is Test {
 
     function testDepositZero() public {
         vm.expectRevert(Vault.DepositAmountIsZeroOrBelowZero.selector);
-        vault.deposit{value: 0}();
+        vault.deposit(1 ether);
     }
 
     function testWithdraw() public {
         address user = makeAddr("0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38");
         vm.deal(user, 1 ether);
         vm.prank(user);
-        vault.deposit{value: 1 ether}();
+        vault.deposit(1 ether);
         vm.prank((user));
         vault.withdraw(0.5 ether);
         assertEq(vault.getBalance(user), 0.5 ether);

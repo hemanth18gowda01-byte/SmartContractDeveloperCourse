@@ -9,6 +9,8 @@ contract HandlerVault is Test {
     address user1 = makeAddr("user1");
     address user2 = makeAddr("user2");
     address user3 = makeAddr("user3");
+    address[] public addresses;
+    mapping(address => uint256) public userToAmount;
 
     constructor(Vault _vault) {
         vault = _vault;
@@ -18,8 +20,19 @@ contract HandlerVault is Test {
     }
 
     function deposit(uint256 amount) external {
-        vm.bound(amount, 0, 100);
-        vm.prank(user1);
-        vault.deposit(amount);
+        for (uint256 i = 0; i < addresses.length; i++) {
+            vm.bound(amount, 0, 100);
+            vm.prank(addresses[i]);
+            vault.deposit(amount);
+        }
+    }
+
+    function withdraw(uint256 amount) external {
+        for (uint256 i = 0; i < addresses.length; i++) {
+            vm.startPrank(addresses[i]);
+            vm.bound(amount, 0, userToAmount[msg.sender]);
+            vault.withdraw(amount);
+            vm.stopPrank();
+        }
     }
 }

@@ -1,0 +1,26 @@
+//SPDX-License-Identifier:MIT
+pragma solidity ^0.8.35;
+
+import {Test} from "forge-std/Test.sol";
+import {Vault} from "../../src/vault.sol";
+import {HandlerVault} from "../handler/handlerVault.t.sol";
+import {StdInvariant} from "forge-std/StdInvariant.sol";
+
+contract InvariantVault is Test {
+    Vault public vault;
+    HandlerVault public handlerVault;
+
+    function setUp() public {
+        vault = new Vault();
+        handlerVault = new HandlerVault(vault);
+        targetContract(address(handlerVault));
+
+        bytes4[] memory selectors = new bytes4[](1);
+        selectors[0] = HandlerVault.deposit.selector;
+        targetSelector(FuzzSelector({addr: address(handlerVault), selectors: selectors}));
+    }
+
+    function invariant_test_for_deposit() public view {
+        assertEq(uint256(address(vault).balance), vault.getBalance());
+    }
+}
