@@ -21,7 +21,7 @@ contract InvariantVault is Test {
         targetSelector(FuzzSelector({addr: address(handlerVault), selectors: selectors}));
     }
 
-    function invariant_test_totalDepositsMatchVaultBalance() public view {
+    function invariantVaultBalanceMatchesRecordedDeposits() public view {
         assertEq(uint256(address(vault).balance), vault.getBalance());
     }
 }

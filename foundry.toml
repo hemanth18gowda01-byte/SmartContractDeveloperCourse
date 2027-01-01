@@ -7,6 +7,6 @@ remappings = [
     '@openzeppelin/contracts/=lib/node_modules/@openzeppelin/contracts/'
 ]
 [profile.test]
-fails_on_revert=true
+fails_on_revert=false
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

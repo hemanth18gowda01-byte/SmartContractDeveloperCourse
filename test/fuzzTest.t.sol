@@ -34,7 +34,7 @@ contract VaultFuzzTest is Test {
     function depositsAlwaysGreaterThanZero(uint256 amount) public {
         vm.prank(address(this));
         vm.deal(address(this), amount);
-        vault.deposit(1 ether);
+        vault.deposit{value: 1 ether}();
         assertEq(vault.getBalance(), amount);
         console.log("amount : ", amount);
     }

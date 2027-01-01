@@ -23,16 +23,29 @@ contract HandlerVault is Test {
     }
 
     function deposit(uint256 amount) external {
-        if (user1.balance == 0) return;
-        amount = vm.bound(amount, 1, 100 ether);
-        vm.prank(user1);
-        vault.deposit{value: amount}(amount);
+        for (uint256 i = 0; i < addresses.length; i++) {
+            address user = addresses[i];
+            uint256 availableBalance = user.balance;
+            if (availableBalance == 0) {
+                continue;
+            }
+
+            uint256 depositAmount = vm.bound(amount, 1, availableBalance);
+            vm.prank(user);
+            vault.deposit{value: depositAmount}();
+            userToAmount[user] += depositAmount;
+        }
     }
 
     function withdraw(uint256 amount) external {
         for (uint256 i = 0; i < addresses.length; i++) {
             address user = addresses[i];
-            uint256 withdrawAmount = vm.bound(amount, 0, userToAmount[user]);
+            uint256 userBalance = userToAmount[user];
+            if (userBalance == 0) {
+                continue;
+            }
+
+            uint256 withdrawAmount = vm.bound(amount, 1, userBalance);
             vm.prank(user);
             vault.withdraw(withdrawAmount);
             userToAmount[user] -= withdrawAmount;
