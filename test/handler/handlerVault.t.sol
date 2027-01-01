@@ -22,6 +22,10 @@ contract HandlerVault is Test {
         addresses.push(user3);
     }
 
+    function usersLength() external view returns (uint256) {
+        return addresses.length;
+    }
+
     function deposit(uint256 amount) external {
         for (uint256 i = 0; i < addresses.length; i++) {
             address user = addresses[i];

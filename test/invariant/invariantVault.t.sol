@@ -24,4 +24,23 @@ contract InvariantVault is Test {
     function invariantVaultBalanceMatchesRecordedDeposits() public view {
         assertEq(uint256(address(vault).balance), vault.getBalance());
     }
+
+    function invariantHandlerBalancesMatchRecordedDeposits() public view {
+        uint256 totalTrackedBalance;
+
+        for (uint256 i = 0; i < handlerVault.usersLength(); i++) {
+            address user = handlerVault.addresses(i);
+            totalTrackedBalance += handlerVault.userToAmount(user);
+        }
+
+        assertEq(totalTrackedBalance, vault.getBalance());
+    }
+
+    function invariantHandlerDoesNotRetainEth() public view {
+        assertEq(address(handlerVault).balance, 0);
+    }
+
+    function invariantVaultOwnerRemainsTestContract() public view {
+        assertEq(vault.owner(), address(this));
+    }
 }
